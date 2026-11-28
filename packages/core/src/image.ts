@@ -244,6 +244,42 @@ function dataImageSrcs(doc: PMNode, type: PMNode['type']): Set<string> {
   return srcs;
 }
 
+/** What uploadEmbeddedImages did with one image: its server address, or null when that failed. */
+export interface EmbeddedImageUpload {
+  src: string;
+  url: string | null;
+}
+
+/**
+ * Uploads every image the document holds as a `data:` URL — images inserted without uploadImage,
+ * ones whose upload failed, ones that came in pasted HTML — through `upload` (the editor's
+ * uploadImage when left out), and puts the address it returns in the `data:` URL's place, without
+ * an undo step. For uploading when you choose, as a form is submitted. Resolves when all are done:
+ * a failed upload leaves its image embedded (nothing is lost) and comes back with `url: null`.
+ */
+export async function uploadEmbeddedImages(
+  editor: Editor,
+  upload: UploadImageHandler | undefined = editor.options.uploadImage,
+): Promise<EmbeddedImageUpload[]> {
+  if (!upload) return [];
+  const srcs = [...dataImageSrcs(editor.view.state.doc, nodesOf(editor.view.state).image)];
+  return Promise.all(
+    srcs.map(async (src): Promise<EmbeddedImageUpload> => {
+      const embedded = dataUrlToFile(src);
+      if (!embedded) return { src, url: null };
+      try {
+        const url = await upload(await prepareImage(editor, embedded), () => {});
+        if (!isSafeImageUrl(url)) throw new Error(`Unsafe image URL returned: ${url}`);
+        if (!editor.view.isDestroyed) replaceImageSrc(editor.view, src, url);
+        return { src, url };
+      } catch (error) {
+        console.error('[nova] embedded image upload failed', error);
+        return { src, url: null };
+      }
+    }),
+  );
+}
+
 /**
  * Embedded images that appear on paste or drop (Word, other applications) are uploaded right away
  * through uploadImage. Without uploadImage they stay embedded, as before.

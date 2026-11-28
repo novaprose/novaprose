@@ -62,16 +62,17 @@ editor.exec(tableCommands.addRowAfter);
 
 For buttons of your own that open what the built-in ones do:
 
-| Function                                                   | Opens or does                                                                                               |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `openLinkDialog(editor)`                                   | the link dialog for the selection                                                                           |
-| `openImageDialog(editor)`, `openImageAltDialog(editor)`    | the insert image dialog; the alternative text of the selected image                                         |
-| `uploadImages(editor, files, pos?)`                        | inserts image files and uploads them with your `uploadImage` handler, showing a preview meanwhile           |
-| `setImageWidthFraction(editor, fraction)`                  | the selected image's width as a share of the text width (`0.5`), keeping its proportions; `null` — original |
-| `openPreview(editor)`, `openSourceCode(editor)`            | the preview; the HTML source editor                                                                         |
-| `openHelp(editor)`                                         | the keyboard shortcuts                                                                                      |
-| `toggleFullscreen(editor, value?)`, `isFullscreen(editor)` | the full-screen mode                                                                                        |
-| `printContent(editor)`                                     | prints the document as it looks in the editor ([Pages and printing](/guides/pages-and-printing/))           |
+| Function                                                   | Opens or does                                                                                                        |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `openLinkDialog(editor)`                                   | the link dialog for the selection                                                                                    |
+| `openImageDialog(editor)`, `openImageAltDialog(editor)`    | the insert image dialog; the alternative text of the selected image                                                  |
+| `uploadImages(editor, files, pos?)`                        | inserts image files and uploads them with your `uploadImage` handler, showing a preview meanwhile                    |
+| `uploadEmbeddedImages(editor, upload?)`                    | uploads the images the document holds as `data:` URLs; resolves with `{ src, url }` each (`url: null`: failed, kept) |
+| `setImageWidthFraction(editor, fraction)`                  | the selected image's width as a share of the text width (`0.5`), keeping its proportions; `null` — original          |
+| `openPreview(editor)`, `openSourceCode(editor)`            | the preview; the HTML source editor                                                                                  |
+| `openHelp(editor)`                                         | the keyboard shortcuts                                                                                               |
+| `toggleFullscreen(editor, value?)`, `isFullscreen(editor)` | the full-screen mode                                                                                                 |
+| `printContent(editor)`                                     | prints the document as it looks in the editor ([Pages and printing](/guides/pages-and-printing/))                    |
 
 ## Defaults to extend
 

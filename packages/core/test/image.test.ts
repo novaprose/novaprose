@@ -1,7 +1,12 @@
 import { NodeSelection } from 'prosemirror-state';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, type Editor } from '../src';
-import { getSelectedImage, openImageAltDialog, setImageAttrs } from '../src/image';
+import {
+  getSelectedImage,
+  openImageAltDialog,
+  setImageAttrs,
+  uploadEmbeddedImages,
+} from '../src/image';
 
 let editor: Editor | null = null;
 
@@ -25,6 +30,7 @@ afterEach(() => {
   editor?.destroy();
   editor = null;
   document.body.innerHTML = '';
+  vi.restoreAllMocks();
 });
 
 describe('images: size and alignment', () => {
@@ -95,5 +101,44 @@ describe('images: size and alignment', () => {
     const e = mount('<p>a</p>');
     const names = e.ui.registry.getContextToolbars().map(([name]) => name);
     expect(names).toContain('image');
+  });
+});
+
+describe('images: uploading the embedded ones later', () => {
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+  it('each data: image goes through the upload and its address takes the place; a failure stays', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const element = document.createElement('div');
+    document.body.append(element);
+    editor = createEditor({
+      element,
+      content: `<p><img src="${PNG}" alt="a"><img src="${GIF}" alt="b"><img src="https://x.test/c.png" alt="c"></p>`,
+      imageOptimize: false,
+    });
+    const types: string[] = [];
+    const results = await uploadEmbeddedImages(editor, async (file) => {
+      types.push(file.type);
+      if (file.type === 'image/gif') throw new Error('offline');
+      return 'https://cdn.example.com/a.png';
+    });
+    expect(types.sort()).toEqual(['image/gif', 'image/png']);
+    expect(results).toEqual([
+      { src: PNG, url: 'https://cdn.example.com/a.png' },
+      { src: GIF, url: null },
+    ]);
+    const html = editor.getHTML();
+    expect(html).toContain('src="https://cdn.example.com/a.png"');
+    expect(html).toContain(`src="${GIF}"`);
+    expect(html).toContain('src="https://x.test/c.png"');
+    // No undo step: undo doesn't bring the data: URL back.
+    expect(editor.can('undo')).toBe(false);
+    // An unsafe address is refused; without an upload function there is nothing to do.
+    expect(await uploadEmbeddedImages(editor, async () => 'javascript:alert(1)')).toEqual([
+      { src: GIF, url: null },
+    ]);
+    expect(await uploadEmbeddedImages(editor)).toEqual([]);
   });
 });

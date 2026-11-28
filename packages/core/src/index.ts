@@ -65,6 +65,8 @@ export type { ImageOptimizeOptions } from './image-optimize';
 export { applyLink, removeLink, normalizeUrl, openLinkDialog, type LinkAttrs } from './link';
 export {
   uploadImages,
+  uploadEmbeddedImages,
+  type EmbeddedImageUpload,
   openImageDialog,
   openImageAltDialog,
   getSelectedImage,

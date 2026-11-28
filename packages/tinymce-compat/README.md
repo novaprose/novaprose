@@ -75,7 +75,8 @@ editor.on('change', () => console.log(editor.getContent()));
   the common commands (`Bold`, `FormatBlock`, `InsertUnorderedList`, `mceInsertContent`, `Undo`…),
   `addCommand`, `on`/`off`/`once`/`fire`/`dispatch`, `selection`, `undoManager`, `mode`,
   `isDirty`/`setDirty`/`save`, `focus`, `remove`, `notificationManager.open`,
-  `windowManager.alert`/`confirm`, `getParam`/`options.get`.
+  `windowManager.alert`/`confirm`, `getParam`/`options.get`, `uploadImages()` (with
+  `automatic_uploads: false`, images stay in the document until it is called).
 - **Dialogs**: `windowManager.open` with `panel` or `tabpanel` bodies — `input`, `textarea`,
   `checkbox`, `selectbox`/`listbox`, `urlinput`, `colorinput`, `button`, `htmlpanel` (sanitized),
   `alertbanner`, `label`, `grid`, `bar`; `initialData`, `onSubmit`, `onChange`, `onAction`, `onCancel`,

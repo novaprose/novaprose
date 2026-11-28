@@ -34,6 +34,28 @@ The returned URL must pass the image allowlist: `https:`, `http:` and relative U
 base64 `data:` URLs of raster formats (PNG, JPEG, GIF, WebP, AVIF, BMP). Anything else, including
 `data:image/svg+xml`, is refused.
 
+### Uploading later
+
+Without `uploadImage`, images stay in the document as `data:` URLs. To upload them when you
+choose — as a form is submitted, say — call `uploadEmbeddedImages(editor, upload)`: every embedded
+image goes through `upload` (a function like `uploadImage`; the editor's own `uploadImage` when you
+leave it out), and the address it returns takes the `data:` URL's place. It resolves when all are
+done, with `{ src, url }` for each image; `url` is `null` where the upload failed, and that image
+stays embedded, so nothing is lost.
+
+```ts
+import { uploadEmbeddedImages } from '@novaprose/core';
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const results = await uploadEmbeddedImages(editor, upload);
+  if (results.every((result) => result.url !== null)) form.submit();
+});
+```
+
+It also picks up images whose upload failed earlier, and images that came embedded in pasted
+HTML.
+
 ## Smaller files, no camera metadata
 
 Before an image is uploaded (or embedded, without `uploadImage`), the editor prepares it in the

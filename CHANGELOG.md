@@ -13,6 +13,14 @@ All packages in this repository are versioned together. The format follows
   cell between the two, ready to merge, color or delete. Any change to the document, the button or
   Esc ends it.
 
+### Images
+
+- `uploadEmbeddedImages(editor, upload?)` uploads the images the document holds as `data:` URLs
+  (inserted without `uploadImage`, failed earlier, or pasted in with HTML) and puts the returned
+  addresses in their place, without an undo step: uploading when you choose, as a form is
+  submitted. It resolves with `{ src, url }` for each image; a failed one stays embedded. See
+  [Images](https://novaprose.com/guides/images/#uploading-later).
+
 ### Migrating from TinyMCE
 
 - `npx @novaprose/tinymce-compat migrate` moves a TinyMCE project to the compatibility layer: script
@@ -27,6 +35,9 @@ All packages in this repository are versioned together. The format follows
   `file`, and the answer `{ "location": "…" }` is the image's address (`images_upload_base_path` in
   front of a relative one; `images_upload_credentials` sends cookies to another origin). Progress
   shows on the image; a failure keeps it with Retry and Remove.
+- `automatic_uploads: false` keeps images in the document until `editor.uploadImages()`, which
+  uploads them through `images_upload_handler` or `images_upload_url` and resolves with one result
+  per image (`status`, `uploadUri`, `element`).
 
 ## 0.10.0 — 2026-11-28
 

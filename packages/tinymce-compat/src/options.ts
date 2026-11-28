@@ -113,6 +113,8 @@ const IGNORED = new Set([
   'images_upload_base_path',
   'images_upload_credentials',
   'images_reuse_filename',
+  // automatic_uploads: false — images stay in the document until editor.uploadImages().
+  'automatic_uploads',
   'paste_as_text',
   'paste_preprocess',
   'paste_postprocess',
@@ -387,6 +389,32 @@ export function uploadTo(url: string, basePath: string, credentials: boolean): U
       form.append('file', file, file.name || 'image');
       xhr.send(form);
     });
+}
+
+/**
+ * How the configuration uploads an image: images_upload_handler(blobInfo, progress), or without
+ * it a POST to images_upload_url; undefined when it has neither.
+ */
+export function uploadHandler(config: TinyConfig): UploadImageHandler | undefined {
+  if (typeof config.images_upload_handler === 'function') {
+    const handler = config.images_upload_handler as (
+      info: ReturnType<typeof blobInfo>['info'],
+      progress: (percent: number) => void,
+    ) => Promise<string>;
+    return async (file, progress) => {
+      const { ready, info } = blobInfo(file);
+      await ready;
+      return handler(info, progress);
+    };
+  }
+  if (typeof config.images_upload_url === 'string' && config.images_upload_url) {
+    return uploadTo(
+      config.images_upload_url,
+      typeof config.images_upload_base_path === 'string' ? config.images_upload_base_path : '',
+      config.images_upload_credentials === true,
+    );
+  }
+  return undefined;
 }
 
 /** The "blobInfo" object of the image upload handler, as described in the documentation. */
@@ -684,25 +712,9 @@ export function mapOptions(config: TinyConfig): MappedOptions {
       .map((c) => (c.startsWith('#') ? c : `#${c}`));
   }
 
-  // images_upload_handler(blobInfo, progress) → uploadImage(file, progress).
-  if (typeof config.images_upload_handler === 'function') {
-    const handler = config.images_upload_handler as (
-      info: ReturnType<typeof blobInfo>['info'],
-      progress: (percent: number) => void,
-    ) => Promise<string>;
-    const upload: UploadImageHandler = async (file, progress) => {
-      const { ready, info } = blobInfo(file);
-      await ready;
-      return handler(info, progress);
-    };
-    options.uploadImage = upload;
-  } else if (typeof config.images_upload_url === 'string' && config.images_upload_url) {
-    options.uploadImage = uploadTo(
-      config.images_upload_url,
-      typeof config.images_upload_base_path === 'string' ? config.images_upload_base_path : '',
-      config.images_upload_credentials === true,
-    );
-  }
+  // automatic_uploads: false keeps images in the document until editor.uploadImages().
+  const upload = uploadHandler(config);
+  if (upload && config.automatic_uploads !== false) options.uploadImage = upload;
 
   // file_picker_callback(callback, value, meta): your own file manager calls callback(url, { text, title, alt }).
   if (typeof config.file_picker_callback === 'function') {

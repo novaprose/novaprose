@@ -1,9 +1,10 @@
-import { toFormatSpecs } from './options';
+import { toFormatSpecs, uploadHandler } from './options';
 import {
   getStyle,
   icons,
   prettyHTML,
   setStyle,
+  uploadEmbeddedImages,
   type CommandName,
   type Editor,
   type SelectionBookmark,
@@ -465,6 +466,31 @@ export class CompatEditor {
    */
   insertContent(content: string): void {
     this.core.insertContent(content);
+  }
+
+  /**
+   * Uploads the images the document holds as data: URLs through images_upload_handler or
+   * images_upload_url — with automatic_uploads: false that is every inserted image, otherwise the
+   * ones whose upload failed — as TinyMCE's editor.uploadImages() does. One result per image; a
+   * failed one stays embedded.
+   */
+  async uploadImages(): Promise<
+    Array<{
+      element: HTMLImageElement | null;
+      status: boolean;
+      uploadUri: string;
+      removed: boolean;
+    }>
+  > {
+    const results = await uploadEmbeddedImages(this.core, uploadHandler(this.settings));
+    const images = [...this.getBody().querySelectorAll('img')];
+    return results.map(({ url }) => ({
+      element:
+        url === null ? null : (images.find((img) => img.getAttribute('src') === url) ?? null),
+      status: url !== null,
+      uploadUri: url ?? '',
+      removed: false,
+    }));
   }
 
   resetContent(content?: string): void {

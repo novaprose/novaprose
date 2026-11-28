@@ -246,6 +246,37 @@ describe('tinymce.init', () => {
     );
   });
 
+  it('automatic_uploads: false keeps images in the document until editor.uploadImages()', async () => {
+    const PNG =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    page('<textarea id="t"></textarea>');
+    const handler = vi.fn(async (info: { filename(): string }) => {
+      expect(info.filename()).toMatch(/\.png$/);
+      return 'https://cdn.example.com/up.png';
+    });
+    const [editor] = await tinymce.init({
+      selector: '#t',
+      automatic_uploads: false,
+      images_upload_handler: handler,
+    });
+    // Nothing is uploaded on insert: the image stays embedded.
+    expect(editor!.core.options.uploadImage).toBeUndefined();
+    editor!.setContent(`<p><img src="${PNG}" alt="dot"></p>`);
+    const results = await editor!.uploadImages();
+    expect(handler).toHaveBeenCalledTimes(1);
+    expect(results).toEqual([
+      {
+        element: expect.any(HTMLImageElement),
+        status: true,
+        uploadUri: 'https://cdn.example.com/up.png',
+        removed: false,
+      },
+    ]);
+    expect(editor!.getContent()).toContain('src="https://cdn.example.com/up.png"');
+    // Nothing is left to upload.
+    expect(await editor!.uploadImages()).toEqual([]);
+  });
+
   it('images_upload_url: a multipart POST, { location } back, the base path, credentials, progress', async () => {
     const sent: Array<{ url: string; credentials: boolean; file: File | null }> = [];
     let answer = { status: 200, body: '{"location":"uploads/a.png"}' };
