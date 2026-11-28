@@ -9,7 +9,20 @@ All packages in this repository are versioned together. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/)
 (until 1.0, minor versions may contain breaking changes).
 
-## Unreleased
+## 0.11.0 — 2026-11-28
+
+Moving from TinyMCE in one command, and the editor on a phone: `npx @novaprose/tinymce-compat
+migrate` rewrites a TinyMCE project's script tags, imports and package.json and reports the rest;
+the compatibility layer uploads to `images_upload_url` and holds images until
+`editor.uploadImages()`; table cells are selected by tapping on touch screens; the AI agent adds
+tables; images embedded in the document upload when you choose.
+
+### Upgrading from 0.10
+
+- **The compatibility layer uploads images to `images_upload_url`.** Until now the option was
+  ignored (with a console warning) and images were embedded as `data:` URLs; now they go to that
+  address as TinyMCE does. `automatic_uploads: false` keeps them embedded until
+  `editor.uploadImages()`.
 
 ### Tables
 
