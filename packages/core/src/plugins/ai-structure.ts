@@ -11,19 +11,31 @@ import { findWrapping } from 'prosemirror-transform';
  *   <block id="N" type="h2">new text</block>        the block as a heading (and its text)
  *   <block after="N" type="p">text</block>          a new block after block N (0: before the first)
  *   <block id="N" remove></block>                   the block removed
+ *   <table after="N"><tr><th>A</th><td>1</td></tr></table>   a new table after block N
  *
  * Kinds: p, h1–h6, quote, bullet, number. Each change is an ordinary transaction that the
  * suggestions plugin turns into a suggestion (a heading that was a paragraph, a new paragraph, a
- * removed one, a paragraph put in a list), so each can be accepted or rejected.
+ * removed one, a paragraph put in a list, a new table), so each can be accepted or rejected.
  */
 
 export type BlockKind =
   'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'quote' | 'bullet' | 'number';
 
+/** A cell of a new table: its text, and whether it is a header cell (th). */
+export interface TableCellText {
+  text: string;
+  header: boolean;
+}
+
 export type BlockOp =
   | { op: 'text'; id: number; text: string | null; kind: BlockKind | null }
   | { op: 'insert'; after: number; text: string; kind: BlockKind }
-  | { op: 'remove'; id: number };
+  | { op: 'remove'; id: number }
+  | { op: 'table'; after: number; rows: TableCellText[][] };
+
+/** A table from the model is at most this big; the rest of it is left out. */
+export const MAX_TABLE_ROWS = 50;
+export const MAX_TABLE_COLUMNS = 12;
 
 const KINDS: Record<string, BlockKind> = {
   p: 'p',
@@ -44,8 +56,25 @@ const KINDS: Record<string, BlockKind> = {
 };
 
 // A block's text can hold "<" (a < b), but not another <block> tag: a block the model left unclosed
-// isn't read together with the next one. A self-closing <block … /> is read too.
-const OP_RE = /<block\b([^>]*?)\/>|<block\b([^>]*)>((?:[^<]|<(?!\/?block\b))*)<\/block>/g;
+// isn't read together with the next one. A self-closing <block … /> is read too, and so is a
+// <table after="N"> with its rows.
+const OP_RE =
+  /<block\b([^>]*?)\/>|<block\b([^>]*)>((?:[^<]|<(?!\/?block\b))*)<\/block>|<table\b([^>]*)>((?:[^<]|<(?!\/?table\b))*)<\/table>/g;
+const ROW_RE = /<tr\b[^>]*>((?:[^<]|<(?!\/?tr\b))*)<\/tr>/g;
+const CELL_RE = /<(th|td)\b[^>]*>((?:[^<]|<(?!\/?t[hd]\b))*)<\/\1>/g;
+
+/** The rows of a <table> answer: each cell's text (on one line) and kind, within the limits. */
+function tableRows(inner: string): TableCellText[][] {
+  const rows: TableCellText[][] = [];
+  for (const row of inner.matchAll(ROW_RE)) {
+    if (rows.length === MAX_TABLE_ROWS) break;
+    const cells = [...row[1]!.matchAll(CELL_RE)]
+      .slice(0, MAX_TABLE_COLUMNS)
+      .map((cell) => ({ text: cell[2]!.replace(/\s+/g, ' ').trim(), header: cell[1] === 'th' }));
+    if (cells.length) rows.push(cells);
+  }
+  return rows;
+}
 
 function attributes(source: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -66,6 +95,14 @@ export function readBlockOps(answer: string, start = 0): { ops: BlockOp[]; end: 
   let end = start;
   for (let match = re.exec(answer); match; match = re.exec(answer)) {
     end = re.lastIndex;
+    if (match[5] !== undefined) {
+      const after = attributes(match[4] ?? '').after;
+      const rows = tableRows(match[5]);
+      if (after !== undefined && /^\d+$/.test(after) && rows.length) {
+        ops.push({ op: 'table', after: Number(after), rows });
+      }
+      continue;
+    }
     const attrs = attributes(match[1] ?? match[2] ?? '');
     const text = match[3];
     const kind = KINDS[(attrs.type ?? '').toLowerCase()] ?? null;
@@ -228,6 +265,34 @@ export function blockNode(state: EditorState, kind: BlockKind, text: string): PM
   return paragraph;
 }
 
+/**
+ * The node of a new table: one row per row of the answer, each as wide as the widest (short rows
+ * get empty cells), header cells where the answer said th. Null when the schema has no tables.
+ */
+export function tableNode(state: EditorState, rows: readonly TableCellText[][]): PMNode | null {
+  const { schema } = state;
+  const { table, table_row: row, table_cell: cell, table_header: header, paragraph } = schema.nodes;
+  if (!table || !row || !cell || !paragraph || !rows.length) return null;
+  const width = Math.max(...rows.map((cells) => cells.length));
+  try {
+    return table.create(
+      null,
+      rows.map((cells) =>
+        row.create(
+          null,
+          Array.from({ length: width }, (_, i) => {
+            const text = cells[i]?.text ?? '';
+            const type = cells[i]?.header && header ? header : cell;
+            return type.create(null, paragraph.create(null, text ? schema.text(text) : undefined));
+          }),
+        ),
+      ),
+    );
+  } catch {
+    return null;
+  }
+}
+
 /** Lists, their items, quotes and tables: what a new block of another kind steps out of. */
 const CONTAINERS = new Set(['bullet_list', 'ordered_list', 'list_item', 'blockquote']);
 const isContainer = (node: PMNode) =>
@@ -265,11 +330,24 @@ export function insertBlock(
   text: string,
   side: 1 | -1 = 1,
 ): number | null {
-  const { doc } = tr;
   const node = blockNode(state, kind, text);
   if (!node) return null;
+  return insertNode(tr, at, node, side, kind === 'bullet' || kind === 'number' || kind === 'quote');
+}
+
+/**
+ * A ready node placed as insertBlock places a block (a new table, say). `joins`: the node is a
+ * list or quote of one item, which joins a list or quote of its kind.
+ */
+export function insertNode(
+  tr: Transaction,
+  at: number,
+  node: PMNode,
+  side: 1 | -1 = 1,
+  joins = false,
+): number | null {
+  const { doc } = tr;
   const $at = doc.resolve(Math.max(0, Math.min(at, doc.content.size)));
-  const joins = kind === 'bullet' || kind === 'number' || kind === 'quote';
   // In a list (quote) of its kind: an item (a paragraph) next to the block's own.
   if (joins) {
     for (let depth = $at.depth; depth >= 1; depth--) {

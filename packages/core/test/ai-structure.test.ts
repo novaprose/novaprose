@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, listSuggestions, resolveSuggestions, type Editor } from '../src';
 import type { AiRequest } from '../src/plugins/ai';
 import { runEdit } from '../src/plugins/ai-chat';
-import { readBlockOps } from '../src/plugins/ai-structure';
+import { MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, readBlockOps } from '../src/plugins/ai-structure';
 
 /**
  * Structure in an AI edit: a block made a heading, a list item or a quote, a new block, a removed
@@ -61,6 +61,45 @@ describe('reading the changes', () => {
     expect(readBlockOps(`${answer}item</block>`, end).ops).toEqual([
       { op: 'text', id: 5, text: 'item', kind: 'bullet' },
     ]);
+  });
+
+  it('a table: rows of th and td cells, in order with the blocks, read once it is closed', () => {
+    const table =
+      '<table after="2">\n<tr><th>Fruit</th><th>Price</th></tr>\n<tr><td>Apple  and\n pear</td><td>1 &lt; 2</td></tr>\n</table>';
+    const answer = `<block id="1">One</block>\n${table}\n<block id="3" remove></block>`;
+    expect(readBlockOps(answer).ops).toEqual([
+      { op: 'text', id: 1, text: 'One', kind: null },
+      {
+        op: 'table',
+        after: 2,
+        rows: [
+          [
+            { text: 'Fruit', header: true },
+            { text: 'Price', header: true },
+          ],
+          [
+            { text: 'Apple and pear', header: false },
+            { text: '1 &lt; 2', header: false },
+          ],
+        ],
+      },
+      { op: 'remove', id: 3 },
+    ]);
+    // Streaming: a table isn't read until it is closed.
+    const { ops, end } = readBlockOps(table.slice(0, -8));
+    expect([ops, end]).toEqual([[], 0]);
+    // Without after, or without rows, there is no table.
+    expect(readBlockOps('<table><tr><td>x</td></tr></table><table after="1"></table>').ops).toEqual(
+      [],
+    );
+  });
+
+  it('a table stays within 50 rows and 12 columns', () => {
+    const row = `<tr>${'<td>c</td>'.repeat(20)}</tr>`;
+    const [op] = readBlockOps(`<table after="0">${row.repeat(80)}</table>`).ops;
+    expect(op).toMatchObject({ op: 'table', after: 0 });
+    const rows = (op as { rows: unknown[][] }).rows;
+    expect([rows.length, rows[0]!.length]).toEqual([MAX_TABLE_ROWS, MAX_TABLE_COLUMNS]);
   });
 });
 
@@ -252,6 +291,43 @@ describe('structure as suggestions', () => {
       '<block id="1" type="h2">Plan</block>\n<block id="2">Steps:</block>\n<block id="3" type="number">Ask</block>',
     );
     expect(request.mock.calls[0]![0].rules.join(' ')).toContain('type="KIND" (h1 to h6, quote');
+  });
+
+  it('a new table is a suggestion; short rows get empty cells', async () => {
+    const original = '<p>Costs:</p><p>Thanks.</p>';
+    const { editor, result } = await edit(
+      original,
+      '<table after="1"><tr><th>Item</th><th>Cost</th></tr><tr><td>Hosting</td></tr></table>',
+    );
+    expect(result.changed).toBe(1);
+    const reject = editor.getJSON();
+    decide(editor, 'accept');
+    expect(editor.getHTML()).toBe(
+      '<p>Costs:</p><table><tbody><tr><th><p>Item</p></th><th><p>Cost</p></th></tr>' +
+        '<tr><td><p>Hosting</p></td><td><p></p></td></tr></tbody></table><p>Thanks.</p>',
+    );
+    editor.setContent(reject);
+    decide(editor, 'reject');
+    expect(editor.getHTML()).toBe(original);
+  });
+
+  it('a list turned into a table: the table added, the items removed', async () => {
+    const original = '<p>Prices:</p><ul><li><p>Apple 1</p></li><li><p>Pear 2</p></li></ul>';
+    const { editor } = await edit(
+      original,
+      '<table after="1"><tr><th>Fruit</th><th>Price</th></tr><tr><td>Apple</td><td>1</td></tr>' +
+        '<tr><td>Pear</td><td>2</td></tr></table>\n<block id="2" remove></block>\n<block id="3" remove></block>',
+    );
+    const reject = editor.getJSON();
+    decide(editor, 'accept');
+    expect(editor.getHTML()).toBe(
+      '<p>Prices:</p><table><tbody><tr><th><p>Fruit</p></th><th><p>Price</p></th></tr>' +
+        '<tr><td><p>Apple</p></td><td><p>1</p></td></tr><tr><td><p>Pear</p></td><td><p>2</p></td></tr>' +
+        '</tbody></table>',
+    );
+    editor.setContent(reject);
+    decide(editor, 'reject');
+    expect(editor.getHTML()).toBe(original);
   });
 
   it('ids out of range and unknown kinds are left alone; the prompt explains the format', async () => {

@@ -144,6 +144,32 @@ test('the chat in Edit mode changes structure too: a title, a list, a removed pa
   }
 });
 
+test('the chat in Edit mode makes a table: the paragraphs become its rows', async ({ page }) => {
+  const original = '<p>Groceries:</p><p>Fresh milk</p><p>Eggs</p>';
+  for (const action of ['Accept all', 'Reject all']) {
+    await open(page, original);
+    await page.locator('.nova-prosemirror p').first().click();
+    await clickControl(page, 'aichat');
+    const panel = page.locator('.nova-sidebar[data-sidebar="aichat"]');
+    await panel.getByRole('radio', { name: 'Edit' }).check();
+    await panel.getByRole('textbox', { name: 'Message to AI' }).fill('Make a table of it');
+    await panel.getByRole('textbox', { name: 'Message to AI' }).press('Enter');
+    await expect(panel.getByText('Paragraphs with suggested changes: 3')).toBeVisible();
+    // Until decided, the table and the paragraphs it replaces are both there, marked.
+    await expect(page.locator('.nova-prosemirror table th')).toHaveText(['Item', 'Words']);
+    await expect(page.locator('.nova-prosemirror > p')).toHaveCount(3);
+    await panel.getByRole('button', { name: action }).click();
+    await expect(panel.getByText('All changes reviewed.')).toBeVisible();
+    expect(await page.evaluate(() => window.editor.getHTML())).toBe(
+      action === 'Accept all'
+        ? '<p>Groceries:</p><table><tbody><tr><th><p>Item</p></th><th><p>Words</p></th></tr>' +
+            '<tr><td><p>Fresh milk</p></td><td><p>2</p></td></tr><tr><td><p>Eggs</p></td><td><p>1</p></td></tr>' +
+            '</tbody></table>'
+        : original,
+    );
+  }
+});
+
 test('the chat in Review mode: remarks with reasons, each fix accepted or rejected on its own', async ({
   page,
 }) => {

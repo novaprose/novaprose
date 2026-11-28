@@ -29,10 +29,12 @@ import {
 import { REVIEW_INSTRUCTION, runReview, type Finding, type ReviewResult } from './ai-review';
 import {
   insertBlock,
+  insertNode,
   kindOf,
   readBlockOps,
   removeBlock,
   setTextKind,
+  tableNode,
   textblockAt,
   wrapBlocks,
   type BlockKind,
@@ -138,7 +140,7 @@ export async function runEdit(
     const { ops, end } = readBlockOps(answer, read);
     read = end;
     for (const op of ops) {
-      if (op.op === 'insert') {
+      if (op.op === 'insert' || op.op === 'table') {
         if (op.after < 0 || op.after > blocks.length) continue;
         seen.add(-1);
         // After the block (before the first one for after="0"); after the block added there before.
@@ -158,14 +160,13 @@ export async function runEdit(
         const side = !last && op.after === 0 ? -1 : 1;
         const ended = { at: null as number | null };
         const done = suggest((tr) => {
-          ended.at = insertBlock(
-            tr,
-            editor.view.state,
-            anchor,
-            op.kind,
-            blockText('', op.text),
-            side,
-          );
+          const { state } = editor.view;
+          if (op.op === 'table') {
+            const table = tableNode(state, op.rows);
+            ended.at = table ? insertNode(tr, anchor, table, side) : null;
+          } else {
+            ended.at = insertBlock(tr, state, anchor, op.kind, blockText('', op.text), side);
+          }
           return ended.at !== null;
         });
         // The next block after the same one goes after this one: its end, mapped from now on.

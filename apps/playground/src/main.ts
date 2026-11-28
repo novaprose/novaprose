@@ -97,31 +97,46 @@ async function* demoModel(request: AiRequest): AsyncGenerator<string> {
                           : '',
                     ),
                   ].join('')
-                : request.action === 'edit'
-                  ? // Edits of the document: only the blocks that change, in the editor's block format.
-                    [...request.text.matchAll(/<block id="(\d+)"[^>]*>([\s\S]*?)<\/block>/g)]
-                      .filter(([, , text]) => edit(text!) !== text)
-                      .map(([, id, text]) => `<block id="${id}">${edit(text!)}</block>\n`)
-                      .join('') || 'NO CHANGES'
-                  : request.action === 'review'
-                    ? // Remarks on the document: two known misspellings with fixes, a vague word without one.
+                : request.action === 'edit' && /table/i.test(request.instruction)
+                  ? // A table: the blocks after the first become its rows (text and word count), and go.
+                    (() => {
+                      const all = [
+                        ...request.text.matchAll(/<block id="(\d+)"[^>]*>([\s\S]*?)<\/block>/g),
+                      ].slice(1);
+                      const rows = all.map(
+                        ([, , text]) =>
+                          `<tr><td>${text}</td><td>${text!.split(/\s+/).filter(Boolean).length}</td></tr>`,
+                      );
+                      return (
+                        `<table after="1"><tr><th>Item</th><th>Words</th></tr>${rows.join('')}</table>\n` +
+                        all.map(([, id]) => `<block id="${id}" remove></block>\n`).join('')
+                      );
+                    })()
+                  : request.action === 'edit'
+                    ? // Edits of the document: only the blocks that change, in the editor's block format.
                       [...request.text.matchAll(/<block id="(\d+)"[^>]*>([\s\S]*?)<\/block>/g)]
-                        .flatMap(([, id, text]) => [
-                          ...[...text!.matchAll(/\b(teh|recieve)\b/g)].map(
-                            ([word]) =>
-                              `<finding block="${id}"><quote>${word}</quote><fix>${word === 'teh' ? 'the' : 'receive'}</fix><why>A spelling mistake.</why></finding>\n`,
-                          ),
-                          ...(/\bgood\b/.test(text!)
-                            ? [
-                                `<finding block="${id}"><quote>good</quote><fix></fix><why>Say what exactly is good.</why></finding>\n`,
-                              ]
-                            : []),
-                        ])
-                        .join('') || 'NO PROBLEMS'
-                    : request.action === 'custom' && !request.text
-                      ? // A custom request at the cursor gets a long answer (several seconds of streaming): e2e cancels it midway.
-                        'Once upon a time, the demo model told a story. '.repeat(40)
-                      : (rewrite[request.action] ?? ((t: string) => t))(request.text);
+                        .filter(([, , text]) => edit(text!) !== text)
+                        .map(([, id, text]) => `<block id="${id}">${edit(text!)}</block>\n`)
+                        .join('') || 'NO CHANGES'
+                    : request.action === 'review'
+                      ? // Remarks on the document: two known misspellings with fixes, a vague word without one.
+                        [...request.text.matchAll(/<block id="(\d+)"[^>]*>([\s\S]*?)<\/block>/g)]
+                          .flatMap(([, id, text]) => [
+                            ...[...text!.matchAll(/\b(teh|recieve)\b/g)].map(
+                              ([word]) =>
+                                `<finding block="${id}"><quote>${word}</quote><fix>${word === 'teh' ? 'the' : 'receive'}</fix><why>A spelling mistake.</why></finding>\n`,
+                            ),
+                            ...(/\bgood\b/.test(text!)
+                              ? [
+                                  `<finding block="${id}"><quote>good</quote><fix></fix><why>Say what exactly is good.</why></finding>\n`,
+                                ]
+                              : []),
+                          ])
+                          .join('') || 'NO PROBLEMS'
+                      : request.action === 'custom' && !request.text
+                        ? // A custom request at the cursor gets a long answer (several seconds of streaming): e2e cancels it midway.
+                          'Once upon a time, the demo model told a story. '.repeat(40)
+                        : (rewrite[request.action] ?? ((t: string) => t))(request.text);
   for (const word of result.split(/(?<= )/)) {
     await new Promise((resolve) => setTimeout(resolve, 15));
     if (request.signal.aborted) return;

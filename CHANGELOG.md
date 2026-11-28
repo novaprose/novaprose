@@ -13,6 +13,13 @@ All packages in this repository are versioned together. The format follows
   cell between the two, ready to merge, color or delete. Any change to the document, the button or
   Esc ends it.
 
+### AI
+
+- The chat's Edit mode can add a table: “make a table of these prices” turns paragraphs or a list
+  into one, as a suggestion like every other change (rejecting gives the text back). The model
+  answers with `<table after="N">` and rows of `<th>`/`<td>` cells of plain text, at most 50 rows
+  by 12 columns.
+
 ### Images
 
 - `uploadEmbeddedImages(editor, upload?)` uploads the images the document holds as `data:` URLs

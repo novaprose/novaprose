@@ -133,8 +133,9 @@ requests in one click.
   changes while the model is writing is left as it is, and the panel says so. Code blocks are left
   out. When you ask for structure, it changes that too: a paragraph made a heading, paragraphs put
   in a bulleted or numbered list or a quote (neighbours form one list), new paragraphs and
-  headings, paragraphs removed. Each of these is a suggestion as well, so rejecting gives the text
-  back as it was.
+  headings, paragraphs removed, a new table (“make a table of these prices” turns paragraphs or a
+  list into one). Each of these is a suggestion as well, so rejecting gives the text back as it
+  was.
 - **Review.** The model reads the document (or the selected paragraphs) and lists its remarks,
   each with the reason: **Review the document** looks for mistakes, unclear sentences, repetitions
   and inconsistencies, and you can ask for something else (“check the tone of a business letter”).
@@ -191,8 +192,10 @@ The answer is plain text, with paragraphs separated by a blank line. It goes int
 text, never as HTML, so a model can't add markup or scripts. For `edit`, the model answers with the
 paragraphs it changed in the same `<block id="N">` form, or `NO CHANGES` — the rules in the prompt
 ask for exactly that; for structure, `<block id="N" type="h2">` (a block of another kind: `p`,
-`h1`–`h6`, `quote`, `bullet`, `number`), `<block after="N" type="p">` (a new block) and
-`<block id="N" remove></block>`. For `review`, it answers with one line per remark,
+`h1`–`h6`, `quote`, `bullet`, `number`), `<block after="N" type="p">` (a new block),
+`<block id="N" remove></block>` and `<table after="N"><tr><th>…</th><td>…</td></tr></table>` (a
+new table of plain-text cells, at most 50 rows by 12 columns). For `review`, it answers with one
+line per remark,
 `<finding block="N"><quote>words of that paragraph</quote><fix>what to put instead</fix><why>the reason</why></finding>`
 (an empty `<fix>` for a remark without one), or `NO PROBLEMS`.
 

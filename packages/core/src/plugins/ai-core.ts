@@ -243,6 +243,7 @@ export function buildPrompt(f: PromptFields): { prompt: string; rules: string[] 
       'Apply the instruction to the blocks. Reply with only the blocks you changed, each as <block id="N">its whole new text</block> on its own line, and nothing else.',
       'Change the structure only when the instruction asks for it. To make a block another kind, add type: <block id="N" type="KIND">its text</block>, where KIND is p (a paragraph), h1 to h6 (a heading), quote, bullet (an item of a bulleted list) or number (an item of a numbered list); items of one kind next to each other form one list.',
       'To add a block, write <block after="N" type="KIND">its text</block> on its own line (after="0" puts it before the first block; several after the same block keep their order). To remove a block, write <block id="N" remove></block>.',
+      'To add a table, write <table after="N"> with one <tr> per row and its cells as <th> (a header cell) or <td>, each holding plain text, then </table>. To turn blocks into a table, add the table and remove those blocks.',
       'Keep the ids. Do not split, merge or reorder blocks; to empty a block, reply with <block id="N"></block>.',
       `Keep line breaks inside a block. No Markdown. ${objects}`,
       language,
