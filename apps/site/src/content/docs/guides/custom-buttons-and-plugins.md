@@ -313,6 +313,47 @@ A plugin that throws during setup is reported in the console and skipped; the ed
 working. Wait for all plugins with `await editor.ready` (it also covers the table editing
 chunk: `tableCommands` return `false` until it is loaded).
 
+### The plugin kit
+
+`@novaprose/core/plugin-kit` has what a plugin needs beyond the main entry to look and behave
+like a built-in one; the built-in plugins use the same kit.
+
+```ts
+import { definePlugin } from '@novaprose/core';
+import { h, listenDocument, pickLabels } from '@novaprose/core/plugin-kit';
+
+const LABELS = { en: { hint: 'Press Escape to close this note' } };
+
+export const hint = definePlugin({
+  name: 'hint',
+  setup(editor) {
+    const labels = pickLabels(editor, 'hint', LABELS); // translatable as 'hint.hint'
+    const note = h('div', { className: 'my-hint', role: 'note' }, labels.hint);
+    editor.root.append(note);
+    // Document events through listenDocument: they work inside a shadow root too.
+    const stop = listenDocument(editor.root, 'keydown', (event) => {
+      if (event.key === 'Escape') note.remove();
+    });
+    return () => {
+      stop();
+      note.remove();
+    };
+  },
+});
+```
+
+| From the kit                                                                     | What it is for                                                                                               |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `h`, `icon`                                                                      | elements and icons without innerHTML; `icon` takes an SVG string and the registry, so icon packs apply       |
+| `activeElement`, `listenDocument`                                                | focus and document events that work inside a shadow root                                                     |
+| `formatShortcut`, `uniqueId`                                                     | "Ctrl+B" written the platform's way (⌘B on a Mac); ids for `aria-*` links                                    |
+| `Popover`, `DialogHandle`                                                        | the editor's floating panel; the handle `editor.ui.openDialog` returns                                       |
+| `pickLabels`, `PluginLabels`                                                     | a plugin's strings through the editor's translations, under `<plugin>.<key>`                                 |
+| `insertText`, `symbolPanel`, `openSymbolDialog`, `findMentionUsers`              | typing text at the cursor; a panel or dialog of symbols; searching people the way `mentions` does            |
+| `provideServices`, `setAltTextSuggester`, `addLinkNote`                          | offering file picking and uploads to other plugins; suggesting image descriptions; a note in the link bubble |
+| `NodeAttribute`, `htmlSerializer`, `parseContent`, `SET_CONTENT_META`            | an attribute on existing nodes; the document's HTML writer; parsing HTML or JSON; the setContent marker      |
+| `COMMENT_ID_RE`, `COMMENT_MAX_LENGTH`, `COMMENT_NAME_MAX_LENGTH`, `newCommentId` | the id format and limits of comment stores                                                                   |
+
 ### Built-in plugins
 
 | Name              | What it adds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Controls                                                       |

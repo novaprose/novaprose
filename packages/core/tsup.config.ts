@@ -22,6 +22,8 @@ export default defineConfig({
     docx: 'src/docx/index.ts',
     // Element and attribute rules (extendedValidElements…): ~3 KB, needed by few.
     'html-rules': 'src/html-rules.ts',
+    // The plugin kit: what plugins (the Pro ones too) need beyond the main entry.
+    'plugin-kit': 'src/plugin-kit.ts',
     // Accessibility checks of a document (the a11ychecker plugin's rules): on a server too.
     a11y: 'src/a11y.ts',
     // Email HTML: content styles put inline, markup email clients understand (a browser or jsdom).
@@ -34,6 +36,9 @@ export default defineConfig({
     ...packs,
   },
   format: ['esm', 'cjs'],
+  // Shared chunks in CommonJS too: require('@novaprose/core') and require('@novaprose/core/plugin-kit')
+  // must see one copy of the core's state (services, plugin strings), not two.
+  splitting: true,
   dts: true,
   clean: true,
   sourcemap: true,

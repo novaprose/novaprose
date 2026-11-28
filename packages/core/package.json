@@ -104,6 +104,16 @@
         "default": "./dist/html-rules.cjs"
       }
     },
+    "./plugin-kit": {
+      "import": {
+        "types": "./dist/plugin-kit.d.ts",
+        "default": "./dist/plugin-kit.js"
+      },
+      "require": {
+        "types": "./dist/plugin-kit.d.cts",
+        "default": "./dist/plugin-kit.cjs"
+      }
+    },
     "./i18n/*": {
       "import": {
         "types": "./dist/i18n/*.d.ts",

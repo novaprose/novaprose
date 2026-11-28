@@ -51,6 +51,37 @@ let failed = 0;
   } else console.log('✓ plugin styles in the @novaprose/core code');
 }
 
+// CommonJS: require('@novaprose/core') and require('@novaprose/core/plugin-kit') share one copy of the
+// core's state (shared chunks). Without it a plugin's strings, services and suggesters would go to a
+// copy the editor never reads. A child process, so the DOM it fakes stays out of this script.
+{
+  const probe = `
+    const { JSDOM } = require('jsdom');
+    const dom = new JSDOM('<!doctype html><div id="e"></div>', { pretendToBeVisual: true });
+    for (const key of Object.getOwnPropertyNames(dom.window)) {
+      if (/^[A-Z]/.test(key) || ['window', 'document', 'navigator', 'getComputedStyle',
+        'requestAnimationFrame', 'cancelAnimationFrame'].includes(key)) {
+        try { Object.defineProperty(globalThis, key, { value: dom.window[key], configurable: true, writable: true }); } catch {}
+      }
+    }
+    const core = require('./packages/core/dist/index.cjs');
+    const kit = require('./packages/core/dist/plugin-kit.cjs');
+    const editor = core.createEditor({ element: document.getElementById('e') });
+    const labels = kit.pickLabels(editor, 'probe', { en: { title: 'Alpha' } });
+    if (labels.title !== 'Alpha' || editor.ui.t('probe.title') !== 'Alpha') process.exit(1);
+    editor.destroy();
+  `;
+  try {
+    execFileSync(process.execPath, ['-e', probe], { stdio: 'pipe', encoding: 'utf8' });
+    console.log('✓ CommonJS: the core and the plugin kit share one state');
+  } catch (e) {
+    failed++;
+    console.log(
+      `✗ CommonJS: the plugin kit has its own copy of the core\n${e.stderr || e.stdout || ''}`,
+    );
+  }
+}
+
 // Descriptions in the types (.d.ts) show up in developers' IDE hints, so they must be English. The whole
 // repository is English (scripts/check-english.mjs); this checks what actually ships in the archives.
 {

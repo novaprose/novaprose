@@ -6,6 +6,15 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### Plugin kit
+
+- `@novaprose/core/plugin-kit`: what a plugin needs beyond the main entry to look and behave like
+  a built-in one — elements and icons without innerHTML, focus and document events that work in a
+  shadow root, labels through the editor's translations, the popover, services, the HTML writer,
+  the transaction markers. See [the plugin kit](https://novaprose.com/guides/custom-buttons-and-plugins/#the-plugin-kit).
+- CommonJS builds now share chunks like the ES modules do, so `require('@novaprose/core')` and its
+  subpaths use one copy of the core's state.
+
 ### Examples
 
 - Two more examples that open in StackBlitz: [Angular](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/angular?file=src%2Fapp.component.ts)
