@@ -10,8 +10,8 @@ import { createEditor, type Editor } from '../src';
  */
 
 const RUNS = Number(process.env.FC_RUNS) || 300;
-/** About 3 ms a document, with room for slower machines. */
-const TIMEOUT = Math.max(5000, RUNS * 10);
+/** About 3 ms a document alone; much more under the full suite's load and on CI machines. */
+const TIMEOUT = Math.max(20_000, RUNS * 40);
 const SAFE = /^[A-Za-z0-9_.:-]{1,64}$/;
 
 let editor: Editor;

@@ -83,42 +83,47 @@ describe('prettyHTML', () => {
     expect(after).toBe(before);
   });
 
-  it('any document the editor writes reads back the same (property)', () => {
-    const text = fc.constantFrom('a', 'b c', ' lead', 'tail ', '  ', '&nbsp;', 'x&lt;y', '');
-    const inline = fc.oneof(
-      text,
-      text.map((t) => `<strong>${t}</strong>`),
-      text.map((t) => `<em>${t}</em>`),
-      fc.constant('<br>'),
-      text.map((t) => `<a href="https://example.com">${t}</a>`),
-    );
-    const block: fc.Arbitrary<string> = fc.letrec<{ block: string }>((tie) => ({
-      block: fc.oneof(
-        { depthSize: 'small' },
-        fc.array(inline, { maxLength: 3 }).map((parts) => `<p>${parts.join('')}</p>`),
-        fc.array(inline, { maxLength: 2 }).map((parts) => `<h3>${parts.join('')}</h3>`),
-        fc.array(text, { maxLength: 2 }).map((t) => `<pre><code>${t.join('\n')}</code></pre>`),
-        fc
-          .array(tie('block'), { minLength: 1, maxLength: 2 })
-          .map((items) => `<ul>${items.map((b) => `<li>${b}</li>`).join('')}</ul>`),
-        fc
-          .array(tie('block'), { minLength: 1, maxLength: 2 })
-          .map((b) => `<blockquote>${b.join('')}</blockquote>`),
-        fc
-          .array(tie('block'), { minLength: 1, maxLength: 2 })
-          .map(
-            (cells) =>
-              `<table><tbody><tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr></tbody></table>`,
-          ),
-        fc.constant('<hr>'),
-      ),
-    })).block;
-    fc.assert(
-      fc.property(fc.array(block, { minLength: 1, maxLength: 4 }), (blocks) => {
-        const { before, after } = roundTrip(blocks.join(''));
-        expect(after).toBe(before);
-      }),
-      { numRuns: RUNS },
-    );
-  });
+  it(
+    'any document the editor writes reads back the same (property)',
+    () => {
+      const text = fc.constantFrom('a', 'b c', ' lead', 'tail ', '  ', '&nbsp;', 'x&lt;y', '');
+      const inline = fc.oneof(
+        text,
+        text.map((t) => `<strong>${t}</strong>`),
+        text.map((t) => `<em>${t}</em>`),
+        fc.constant('<br>'),
+        text.map((t) => `<a href="https://example.com">${t}</a>`),
+      );
+      const block: fc.Arbitrary<string> = fc.letrec<{ block: string }>((tie) => ({
+        block: fc.oneof(
+          { depthSize: 'small' },
+          fc.array(inline, { maxLength: 3 }).map((parts) => `<p>${parts.join('')}</p>`),
+          fc.array(inline, { maxLength: 2 }).map((parts) => `<h3>${parts.join('')}</h3>`),
+          fc.array(text, { maxLength: 2 }).map((t) => `<pre><code>${t.join('\n')}</code></pre>`),
+          fc
+            .array(tie('block'), { minLength: 1, maxLength: 2 })
+            .map((items) => `<ul>${items.map((b) => `<li>${b}</li>`).join('')}</ul>`),
+          fc
+            .array(tie('block'), { minLength: 1, maxLength: 2 })
+            .map((b) => `<blockquote>${b.join('')}</blockquote>`),
+          fc
+            .array(tie('block'), { minLength: 1, maxLength: 2 })
+            .map(
+              (cells) =>
+                `<table><tbody><tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr></tbody></table>`,
+            ),
+          fc.constant('<hr>'),
+        ),
+      })).block;
+      fc.assert(
+        fc.property(fc.array(block, { minLength: 1, maxLength: 4 }), (blocks) => {
+          const { before, after } = roundTrip(blocks.join(''));
+          expect(after).toBe(before);
+        }),
+        { numRuns: RUNS },
+      );
+      // Under the full suite's load (and on slower CI machines) it can take longer than 5 s.
+    },
+    Math.max(20_000, RUNS * 40),
+  );
 });
