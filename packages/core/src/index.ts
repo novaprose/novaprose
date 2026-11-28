@@ -202,6 +202,7 @@ export type { AdvCodeOptions } from './plugins/advcode';
 export type { EditImageOptions } from './plugins/editimage';
 export type { EmbedInfo, MediaEmbedOptions } from './plugins/mediaembed';
 export type { FullPageHtmlOptions, HeadElement, PageData } from './plugins/fullpagehtml';
+export type { UniqueIdOptions } from './plugins/uniqueid';
 export type { SortOptions } from './table';
 export type { CorrectionKind } from './plugins/autocorrect-rules';
 export type { TypographyOptions } from './plugins/typography';

@@ -6,6 +6,16 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### Block ids
+
+- The `uniqueid` plugin gives every block an id of its own in `data-id` (`attrs.blockId` in JSON):
+  new blocks get new ids, a copy in the same document gets its own, a moved block and a block whose
+  kind changes keep theirs. Giving ids is not an undo step and never a suggestion; in
+  collaboration each editor gives ids to its own author's blocks. Options: the attribute name, the
+  kinds of nodes, the generator. See [Block ids](https://novaprose.com/guides/block-ids/).
+- Plugin attributes now come last in an element's HTML even when content rules keep every
+  attribute, so the HTML is the same after every round trip.
+
 ### Character limit
 
 - `maxLength`: the most characters the text may have (images don't count). Typing past it is

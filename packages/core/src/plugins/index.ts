@@ -16,6 +16,7 @@ import pagebreak from './pagebreak';
 import pagelayout from './pagelayout';
 import footnotes from './footnotes';
 import noneditable from './noneditable';
+import uniqueid from './uniqueid';
 
 /**
  * The catalog of built-in NovaProse plugins. Each one is attached by name (`plugins: ['insertdatetime']`)
@@ -64,6 +65,7 @@ registerPlugin('pagebreak', pagebreak);
 registerPlugin('pagelayout', pagelayout);
 registerPlugin('footnotes', footnotes);
 registerPlugin('noneditable', noneditable);
+registerPlugin('uniqueid', uniqueid);
 registerPlugin('media', media);
 registerPlugin('pageembed', pageembed);
 registerPlugin('advtable', advtable);

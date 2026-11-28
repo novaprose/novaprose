@@ -15,6 +15,7 @@ import type { EditImageOptions } from './plugins/editimage';
 import type { MediaEmbedOptions } from './plugins/mediaembed';
 import type { FullPageHtmlOptions } from './plugins/fullpagehtml';
 import type { NoneditableOptions } from './plugins/noneditable';
+import type { UniqueIdOptions } from './plugins/uniqueid';
 import type { TypographyOptions } from './plugins/typography';
 import type { A11yCheckerOptions } from './plugins/a11ychecker';
 import { languageTag, type ContentLanguage } from './language';
@@ -166,6 +167,7 @@ export interface PluginOptions {
   mediaembed?: MediaEmbedOptions;
   fullpagehtml?: FullPageHtmlOptions;
   noneditable?: NoneditableOptions;
+  uniqueid?: UniqueIdOptions;
   /** The email plugin's options; emailHTML() from @novaprose/core/email uses them too. */
   email?: EmailOptions;
   [plugin: string]: unknown;

@@ -1040,7 +1040,12 @@ function withAttribute(name: string, attr: NodeAttribute, spec: NodeSpec): NodeS
               typeof second === 'object' &&
               !Array.isArray(second) &&
               (second as { nodeType?: unknown }).nodeType === undefined;
-            const own = (hasAttrs ? second : {}) as Record<string, unknown>;
+            const all = (hasAttrs ? second : {}) as Record<string, unknown>;
+            // The attribute's own names go last even when the element kept them too (rules that
+            // allow every attribute): the HTML is the same after every round trip.
+            const own = Object.fromEntries(
+              Object.entries(all).filter(([key]) => key === 'class' || !(key in extra)),
+            );
             // A class from the attribute joins the node's own classes instead of replacing them
             // (once: with every class kept, the node may already have it).
             const merged =
