@@ -1,3 +1,11 @@
+Licensing of this repository
+
+- Everything in packages/pro (published as @novaprose/pro) is under the NovaProse Pro license:
+  see packages/pro/LICENSE.md. It is not open source.
+- Everything else in this repository is under the MIT license below.
+
+---
+
 MIT License
 
 Copyright (c) 2026 NovaProse authors

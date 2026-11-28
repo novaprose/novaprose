@@ -344,6 +344,12 @@ importers:
         specifier: ^9
         version: 9.16.1
 
+  packages/pro:
+    devDependencies:
+      '@novaprose/core':
+        specifier: workspace:^
+        version: link:../core
+
   packages/react:
     dependencies:
       '@novaprose/core':

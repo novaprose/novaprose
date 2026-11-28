@@ -160,4 +160,5 @@ playground: http://localhost:5173/element.html.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except `packages/pro` (`@novaprose/pro`, the paid modules), which has its own
+[commercial license](packages/pro/LICENSE.md).

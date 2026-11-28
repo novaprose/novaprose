@@ -22,6 +22,9 @@ export default defineConfig({
       '@novaprose/core/email': fileURLToPath(
         new URL('./packages/core/src/email.ts', import.meta.url),
       ),
+      '@novaprose/core/plugin-kit': fileURLToPath(
+        new URL('./packages/core/src/plugin-kit.ts', import.meta.url),
+      ),
       '@novaprose/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
     },
   },

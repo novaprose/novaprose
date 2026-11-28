@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "..",
+    "paths": {
+      "@novaprose/core": ["../core/src/index.ts"],
+      "@novaprose/core/plugin-kit": ["../core/src/plugin-kit.ts"]
+    }
+  },
+  "include": ["src", "test", "../core/src/raw-css.d.ts"]
+}
