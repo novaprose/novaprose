@@ -8,6 +8,8 @@ NovaProse runs entirely in the browser. Install it from npm, or load a single sc
 To try it first with nothing to install, open an example in StackBlitz:
 [React](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/react?file=src%2Fcallout.tsx),
 [Vue](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/vue?file=src%2FCallout.vue),
+[Angular](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/angular?file=src%2Fapp.component.ts),
+[Next.js](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/nextjs?file=app%2Fpage.tsx),
 [plain HTML from a CDN](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/cdn?file=index.html)
 or [rendering on a server](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/server-render?file=render.js).
 

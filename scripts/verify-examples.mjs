@@ -3,6 +3,8 @@
  * of docs/RELEASING.md). Each example is copied into a temporary folder, the @novaprose/* dependencies
  * are replaced with archives from .release/ (pnpm release:pack), then npm install and the checks:
  *   react, vue      type checks (tsc, vue-tsc) and a Vite build;
+ *   angular         an Angular CLI build, a reactive form in Chromium;
+ *   nextjs          a Next.js build, server rendering and the editor in Chromium;
  *   server-render   a run in Node (ESM) and importing the core through require (CJS);
  *   cdn             CDN links point to the current minor (@X.Y);
  *   migrate         the migration command on a small TinyMCE project: the report, then --write.
@@ -11,13 +13,58 @@
  * examples must match the package version (as in a release); without it, a warning.
  */
 import { execSync, spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  createReadStream,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
+
+// No prompts and no telemetry from the frameworks' command-line tools.
+process.env.NG_CLI_ANALYTICS = 'false';
+process.env.NEXT_TELEMETRY_DISABLED = '1';
 
 const root = resolve(import.meta.dirname, '..');
 const strict = process.argv.includes('--strict');
+/**
+ * --oldest: the framework examples on the oldest versions the packages promise in their peer
+ * dependencies (React 18, Vue 3.3, Angular 19) instead of the current ones.
+ */
+const oldest = process.argv.includes('--oldest');
+const OLDEST = {
+  react: {
+    react: '^18.3.0',
+    'react-dom': '^18.3.0',
+    '@types/react': '^18.3.0',
+    '@types/react-dom': '^18.3.0',
+  },
+  vue: { vue: '~3.3.0' },
+  angular: {
+    ...Object.fromEntries(
+      [
+        'common',
+        'compiler',
+        'core',
+        'forms',
+        'platform-browser',
+        'build',
+        'cli',
+        'compiler-cli',
+      ].map((name) => [`@angular/${name}`, '^19.2.0']),
+    ),
+    typescript: '~5.8.0',
+  },
+};
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
+if (oldest && !only.length) only.push(...Object.keys(OLDEST));
 const version = JSON.parse(readFileSync(join(root, 'packages/core/package.json'), 'utf8')).version;
 const minor = version.split('.').slice(0, 2).join('.');
 
@@ -66,6 +113,22 @@ function prepare(name, extra = []) {
   const pkg = JSON.parse(readFileSync(file, 'utf8'));
   checkRanges(name, pkg);
   pkg.dependencies ??= {};
+  if (oldest) {
+    for (const [dep, range] of Object.entries(OLDEST[name] ?? {}))
+      for (const deps of [pkg.dependencies, pkg.devDependencies])
+        if (deps?.[dep]) deps[dep] = range;
+    // Angular 19 had zoneless change detection under its experimental name.
+    if (name === 'angular') {
+      const main = join(dir, 'src/main.ts');
+      writeFileSync(
+        main,
+        readFileSync(main, 'utf8').replace(
+          /provideZonelessChangeDetection/g,
+          'provideExperimentalZonelessChangeDetection',
+        ),
+      );
+    }
+  }
   for (const dep of extra) pkg.dependencies[dep] = '*';
   const overrides = {};
   for (const deps of [pkg.dependencies, pkg.devDependencies])
@@ -134,6 +197,44 @@ async function inBrowser(url, scenario) {
   }
 }
 
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+};
+
+/** A built app's files over HTTP (unknown paths get index.html, as a single-page app expects). */
+function serveFiles(folder, port) {
+  const base = resolve(folder);
+  const server = createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+    let file = resolve(base, `.${path}`);
+    if (!file.startsWith(base) || !existsSync(file) || statSync(file).isDirectory())
+      file = join(base, 'index.html');
+    response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
+    createReadStream(file).pipe(response);
+  });
+  return new Promise((done) =>
+    server.listen(port, () =>
+      done({ url: `http://localhost:${port}/`, stop: () => server.close() }),
+    ),
+  );
+}
+
+/** Angular and Next.js: the editor appears, typing reaches the app's HTML, the app reacts. */
+async function typeAndSee(url, steps) {
+  await inBrowser(url, async (page) => {
+    await page.locator('.ProseMirror').click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' Checked.');
+    await page.locator('pre', { hasText: 'Checked.' }).waitFor();
+    await steps?.(page);
+  });
+}
+
 /** React and Vue: the built app: a callout (node view), changing the tone, a formula (lazy chunk). */
 async function appSmoke(dir, port) {
   run('npm run build', dir);
@@ -152,6 +253,37 @@ async function appSmoke(dir, port) {
 const checks = {
   react: (dir) => appSmoke(dir, 4310),
   vue: (dir) => appSmoke(dir, 4311),
+  /** A reactive form: the form control follows the editor, Save reads it. */
+  angular: async (dir) => {
+    run('npm run build', dir);
+    const server = await serveFiles(join(dir, 'dist/browser'), 4313);
+    try {
+      await typeAndSee(server.url, async (page) => {
+        await page.getByRole('button', { name: 'Save' }).click();
+        await page
+          .getByRole('status')
+          .filter({ hasText: /Saved \d+ characters/ })
+          .waitFor();
+      });
+    } finally {
+      server.stop();
+    }
+  },
+  /** The server renders the saved document; the client component is the editor. */
+  nextjs: async (dir) => {
+    run('npm run build', dir);
+    const server = await serve('npx next start --port 4314', dir, 4314);
+    try {
+      await typeAndSee(server.url, async (page) => {
+        await page.locator('.preview strong', { hasText: 'Next.js' }).waitFor();
+      });
+      const html = await (await fetch(server.url)).text();
+      if (!html.includes('<strong>Next.js</strong>'))
+        throw new Error('the page from the server lacks the rendered document');
+    } finally {
+      server.stop();
+    }
+  },
   /** A CDN build from the archive instead of jsDelivr: the element, typing, submitting the form. */
   cdn: async (dir) => {
     // dist files go into public/: Vite serves them as is, like a CDN.

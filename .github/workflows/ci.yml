@@ -57,9 +57,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Build + archives as for npm, size budget (gzip), publint + ESM/CJS type checks.
       - run: pnpm verify:release
-      # Examples (examples/) from these archives: Vite build (React, Vue), the CDN file, Node; checked in Chromium.
+      # Examples (examples/) from these archives: React, Vue, Angular, Next.js, the CDN file, Node; checked in Chromium.
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:examples
+      # The framework examples on the oldest versions the peer dependencies promise (React 18, Vue 3.3, Angular 19).
+      - run: pnpm verify:examples --oldest
       # The documentation site's accessibility (the accessibility report states it): every page
       # through axe, light and dark, the main pages on a phone too.
       - run: pnpm --filter "@novaprose/site" build

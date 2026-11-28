@@ -6,6 +6,15 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### Examples
+
+- Two more examples that open in StackBlitz: [Angular](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/angular?file=src%2Fapp.component.ts)
+  (a reactive form with `formControlName` and validators) and
+  [Next.js](https://stackblitz.com/github/novaprose/novaprose/tree/main/examples/nextjs?file=app%2Fpage.tsx)
+  (the App Router: a saved document rendered on the server, the editor in a client component).
+- Every change is now also checked on the oldest framework versions the packages promise: React 18,
+  Vue 3.3 and Angular 19.
+
 ### Block ids
 
 - The `uniqueid` plugin gives every block an id of its own in `data-id` (`attrs.blockId` in JSON):

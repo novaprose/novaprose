@@ -1,0 +1,20 @@
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 820px;
+  margin: 32px auto;
+  padding: 0 16px;
+}
+
+pre {
+  white-space: pre-wrap;
+  font-size: 13px;
+  background: #f6f8fa;
+  padding: 12px;
+  border-radius: 6px;
+}

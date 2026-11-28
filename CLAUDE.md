@@ -78,7 +78,7 @@ screen-reader/      NVDA reads the playground (guidepup, Windows runner): what i
 perf/               speed measurements (pnpm perf) on the CDN build in Chromium: 100 pages, typing, paste,
                     leaks; limits are ~5× a developer machine. Keystroke time is keydown→keyup: Chrome defers
                     timers while keys stream in (measuring with setTimeout gave "500 ms")
-examples/           examples for StackBlitz (react, vue, cdn, server-render, migrate): outside the workspace, on the npm
+examples/           examples for StackBlitz (react, vue, angular, nextjs, cdn, server-render, migrate): outside the workspace, on the npm
                     version; they are also clean projects for checking the archives: pnpm verify:examples
                     (CI and release)
 docs/               RELEASING.md: how releases are made (public)
@@ -116,7 +116,8 @@ pnpm size           # gzip size budget (needs a build); fails when exceeded
 pnpm perf           # speed measurements with limits (needs a build); the table is in the output and the CI summary
 pnpm check:packages # publint + ESM/CJS types in the .release/ archives (needs release:pack)
 pnpm verify:release # build + archives + size + check:packages: the same as CI and the release
-pnpm verify:examples # examples from the .release/ archives: Vite build, run in Chromium, Node (--strict on release)
+pnpm verify:examples # examples from the .release/ archives: builds, run in Chromium, Node (--strict on release;
+                    # --oldest: React 18, Vue 3.3, Angular 19, the oldest the peer dependencies promise, in CI)
 pnpm site:a11y       # axe on every page of the built site (apps/site/dist), light and dark, phone too (CI)
 ```
 
