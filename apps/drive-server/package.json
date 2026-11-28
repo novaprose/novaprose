@@ -1,0 +1,17 @@
+{
+  "name": "@novaprose/drive-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "NovaProse file server (Nova Drive): folders and files for the editor's drive plugin, JWT auth, files on disk.",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "dev": "node src/server.mjs --dev"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jose": "^6"
+  }
+}

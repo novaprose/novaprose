@@ -25,8 +25,8 @@ export default tseslint.config(
     },
   },
   {
-    // The sync server is a Node program.
-    files: ['apps/sync-server/src/**/*.mjs'],
+    // The sync and drive servers are Node programs.
+    files: ['apps/sync-server/src/**/*.mjs', 'apps/drive-server/src/**/*.mjs'],
     languageOptions: {
       globals: {
         process: 'readonly',
@@ -34,6 +34,8 @@ export default tseslint.config(
         URL: 'readonly',
         TextEncoder: 'readonly',
         Buffer: 'readonly',
+        Request: 'readonly',
+        TransformStream: 'readonly',
       },
     },
   },
