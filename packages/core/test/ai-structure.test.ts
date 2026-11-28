@@ -340,3 +340,23 @@ describe('structure as suggestions', () => {
     expect(request.mock.calls[0]![0].rules.join(' ')).toContain('<block after="N" type="KIND">');
   });
 });
+
+describe('reading stays fast on hostile answers', () => {
+  it('unclosed blocks and tables, read again on every chunk', () => {
+    // A model's answer is text no one checked: patterns that backtrack badly would hang the editor.
+    const answers = [
+      '<block id="1">' + 'a < b '.repeat(20_000),
+      '<table after="1">' + '<tr><td>x'.repeat(10_000),
+      '<block ' + 'id="1" '.repeat(20_000),
+    ];
+    for (const answer of answers) {
+      const started = performance.now();
+      // As streaming does: the answer grows, and it is read from where the last read stopped.
+      let read = 0;
+      for (let end = 1000; end <= answer.length; end += 1000) {
+        read = readBlockOps(answer.slice(0, end), read).end;
+      }
+      expect(performance.now() - started).toBeLessThan(3_000);
+    }
+  });
+});
