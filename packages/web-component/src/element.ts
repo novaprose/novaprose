@@ -167,6 +167,9 @@ export function getNovaProseEditorClass(): new () => NovaProseEditorElement {
       const fromAttributes: Partial<EditorOptions> = {};
       const placeholder = attr('placeholder');
       if (placeholder !== null) fromAttributes.placeholder = placeholder;
+      // As on a textarea: the most characters the text may have.
+      const maxlength = attr('maxlength');
+      if (maxlength !== null) fromAttributes.maxLength = Number(maxlength);
       const toolbar = attr('toolbar');
       if (toolbar !== null) fromAttributes.toolbar = toolbar === 'false' ? false : toolbar;
       if (this.hasAttribute('menubar')) fromAttributes.menubar = attr('menubar') !== 'false';
@@ -259,6 +262,7 @@ export function getNovaProseEditorClass(): new () => NovaProseEditorElement {
       if (!internals || !editor || typeof internals.setFormValue !== 'function') return;
       const html = editor.getHTML();
       internals.setFormValue(html);
+      const max = Number(this.getAttribute('maxlength'));
       if (this.hasAttribute('required') && editor.isEmpty()) {
         internals.setValidity(
           { valueMissing: true },
@@ -267,6 +271,9 @@ export function getNovaProseEditorClass(): new () => NovaProseEditorElement {
           // anchored to contenteditable swallows input after the first letter.
           this,
         );
+      } else if (max > 0 && editor.getCharacterCount() > max) {
+        // Typing can't go past the limit, but a value set from code can.
+        internals.setValidity({ tooLong: true }, editor.ui.t('editor.tooLong', { max }), this);
       } else {
         internals.setValidity({});
       }

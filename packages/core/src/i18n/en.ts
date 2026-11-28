@@ -4,6 +4,7 @@ export const en = {
   'toolbar.options': 'options',
   'editor.label': 'Rich text editor',
   'editor.required': 'Please fill in this field.',
+  'editor.tooLong': 'Shorten the text to {max} characters',
 
   undo: 'Undo',
   redo: 'Redo',
@@ -108,6 +109,8 @@ export const en = {
   'image.captionPlaceholder': 'Add a caption…',
 
   'status.words': '{count} words',
+  'status.characters': '{count} of {max} characters',
+  'status.limit': 'Character limit reached: {max}',
   'announce.on': '{name} on',
   'announce.off': '{name} off',
   'status.resize': 'Resize editor',

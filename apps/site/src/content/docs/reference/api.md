@@ -13,6 +13,7 @@ packages wrap the same object.
 | `getHTML({ fullPage }): string`                   | the document as clean, deterministic HTML; with the fullpagehtml plugin the [whole page](/guides/full-page/), `fullPage: false` only the content |
 | `getJSON(): object`                               | the document as JSON (can be passed back as `content`)                                                                                           |
 | `getText(): string`                               | plain text                                                                                                                                       |
+| `getCharacterCount(): number`                     | characters of text, counted as `maxLength` counts them (images and other non-text content don't count)                                           |
 | `isEmpty(): boolean`                              | `true` when the document has no content                                                                                                          |
 | `setContent(content, { addToHistory, fullPage })` | replace the document with HTML or JSON; `addToHistory: false` keeps it out of undo history, `fullPage: false` keeps a whole page's head as it is |
 

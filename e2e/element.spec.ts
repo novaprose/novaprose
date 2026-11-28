@@ -50,6 +50,40 @@ test('the reset button brings back the original content', async ({ page }) => {
   expect((await submitted(page)).body).not.toContain('junk');
 });
 
+test('maxlength: typing stops at the limit; a longer value from code makes the field invalid', async ({
+  page,
+}) => {
+  await typeAtEnd(page, ` ${'x'.repeat(90)}`);
+  const count = () =>
+    page
+      .locator('#body')
+      .evaluate((el) =>
+        (el as unknown as { editor: { getCharacterCount(): number } }).editor.getCharacterCount(),
+      );
+  expect(await count()).toBe(120);
+  await page.keyboard.type('more');
+  expect(await count()).toBe(120);
+  const state = await page.locator('#body').evaluate((el) => {
+    const field = el as unknown as {
+      value: string;
+      validity?: ValidityState;
+      validationMessage: string;
+      checkValidity(): boolean;
+    };
+    field.value = `<p>${'y'.repeat(130)}</p>`;
+    return {
+      valid: field.checkValidity(),
+      tooLong: field.validity?.tooLong,
+      message: field.validationMessage,
+    };
+  });
+  expect(state).toEqual({
+    valid: false,
+    tooLong: true,
+    message: 'Shorten the text to 120 characters',
+  });
+});
+
 test("required: an empty editor doesn't let the form submit", async ({ page }) => {
   await editable(page).click();
   await page.keyboard.press('ControlOrMeta+a');

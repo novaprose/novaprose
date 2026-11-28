@@ -1015,6 +1015,10 @@ html.nova-fullscreen-lock body {
   margin-inline-start: auto;
 }
 
+.nova-charcount {
+  flex: none;
+}
+
 .nova-resize-handle {
   display: grid;
   flex: none;

@@ -50,6 +50,7 @@ import { textPatternsPlugin, type TextPattern, type TextPatternContext } from '.
 import { buildKeymap } from './keymap';
 import { openLinkDialog } from './link';
 import { loadPasteCleaner, pastePlugin, type PasteOptions } from './paste';
+import { limitOf, maxLengthPlugin, textLength } from './max-length';
 import { loadTables } from './tables';
 import { activeElement } from './ui/dom';
 import { htmlSerializer, isRtlLanguage, sanitizeJSON, schemaFromOptions } from './document';
@@ -88,7 +89,7 @@ import { ImageView } from './ui/image-view';
 import { flatMarkViews } from './mark-views';
 import { autocompleterPlugin } from './ui/autocompleter';
 import { registerSlashCommands, type SlashCommand } from './ui/slash';
-import { SET_CONTENT_META } from './meta';
+import { REMOTE_CHANGE_META, SET_CONTENT_META } from './meta';
 import { UiManager } from './ui/manager';
 import { createStatusbar } from './ui/statusbar';
 import {
@@ -101,8 +102,7 @@ import {
 
 export type EditorMode = 'classic' | 'inline' | 'distraction-free';
 
-/** Marks a transaction that came from a collaborator (set by @novaprose/collab): it is not user input. */
-export const REMOTE_CHANGE_META = 'nova:remote';
+export { REMOTE_CHANGE_META };
 /** A transaction marker from the API (setContent, insertContent): it doesn't count as input. */
 export const API_CHANGE_META = 'nova:api';
 
@@ -210,6 +210,12 @@ export interface EditorOptions extends PasteOptions, ContentRulesOptions {
   statusbar?: boolean;
   /** Placeholder for an empty document. */
   placeholder?: string;
+  /**
+   * The most characters the text may have (images don't count). Typing past it is refused and a
+   * paste is cut at it; the status bar shows how many are left. Loading a document (setContent) and
+   * collaborators' edits are never refused.
+   */
+  maxLength?: number;
   editable?: boolean;
   /**
    * A disabled editor, like a disabled form field: the text can't be edited or focused and the bars
@@ -425,6 +431,8 @@ export class Editor {
   private editable: boolean;
   private disabled: boolean;
   private pasteAsText: boolean;
+  /** When the character limit was last announced: once in a while, not on every refused key. */
+  private limitSaid = 0;
 
   constructor(options: EditorOptions) {
     // Renamed options keep working under their old names, with a console warning (deprecations.ts).
@@ -584,6 +592,9 @@ export class Editor {
       linkBubblePlugin(this),
       contextToolbarPlugin(this),
       ...(this.contentRules ? [contentRulesPlugin(this.contentRules)] : []),
+      ...(limitOf(options.maxLength)
+        ? [maxLengthPlugin(limitOf(options.maxLength)!, () => this.sayLimit())]
+        : []),
       // After plugins with their own clicks (link, panels): the first click without focus lands where you clicked.
       firstClickPlugin(),
       // editor.selection's bookmarks move along with the changes.
@@ -900,6 +911,19 @@ export class Editor {
 
   getText(): string {
     return this.view.state.doc.textBetween(0, this.view.state.doc.content.size, '\n\n');
+  }
+
+  /** Characters of text, counted as `maxLength` counts them: images and other non-text content don't count. */
+  getCharacterCount(): number {
+    return textLength(this.view.state.doc);
+  }
+
+  /** Says that the character limit is reached, at most once every few seconds. */
+  private sayLimit(): void {
+    const now = Date.now();
+    if (now - this.limitSaid < 3000) return;
+    this.limitSaid = now;
+    this.ui.announce(this.ui.t('status.limit', { max: limitOf(this.options.maxLength) ?? 0 }));
   }
 
   /**

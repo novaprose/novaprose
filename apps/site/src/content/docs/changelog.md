@@ -11,6 +11,16 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### Character limit
+
+- `maxLength`: the most characters the text may have (images don't count). Typing past it is
+  refused and announced to screen readers, a paste or a drop is cut at it (undo takes the whole
+  paste back), and the status bar shows "120 of 500 characters". Loading a document (`setContent`)
+  and collaborators' edits are never refused: a longer document can arrive and then only shrink.
+- `editor.getCharacterCount()` counts characters the same way (code points: an emoji is one).
+- `<novaprose-editor maxlength="500">`, as on a textarea; a longer `value` set from code makes the
+  field invalid (`validity.tooLong`), so the form doesn't submit.
+
 ### Collaboration
 
 - The `collab()` plugin has a state for your interface: `state()` returns the connection status,

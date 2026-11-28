@@ -1,5 +1,6 @@
 import type { Node as PMNode } from 'prosemirror-model';
 import type { Editor } from '../editor';
+import { limitOf, textLength } from '../max-length';
 import { h, icon, isRtl, logicalKey } from './dom';
 import { icons } from './icons';
 
@@ -47,6 +48,10 @@ export function createStatusbar(editor: Editor, host: HTMLElement) {
   const path = h('div', { className: 'nova-path', 'aria-hidden': 'true' });
   const words = h('div', { className: 'nova-wordcount', 'aria-live': 'off' });
   host.append(path, words);
+  // With a character limit: how many of the allowed characters are used.
+  const max = limitOf(editor.options.maxLength);
+  const chars = max ? h('div', { className: 'nova-charcount', 'aria-live': 'off' }) : null;
+  if (chars) host.append(chars);
   const resize = editor.options.resize;
   const removeHandle = resize ? createResizeHandle(editor, host, resize === 'both') : null;
 
@@ -56,6 +61,8 @@ export function createStatusbar(editor: Editor, host: HTMLElement) {
     words.textContent = editor.ui.t('status.words', {
       count: countWords(doc.textBetween(0, doc.content.size, ' ', ' ')),
     });
+    if (chars)
+      chars.textContent = editor.ui.t('status.characters', { count: textLength(doc), max: max! });
   };
 
   const update = (docChanged: boolean) => {

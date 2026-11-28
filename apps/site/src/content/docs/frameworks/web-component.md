@@ -51,21 +51,22 @@ import '@novaprose/web-component/define'; // registers <novaprose-editor>
 
 ## A real form field
 
-| Feature                           | Behavior                                                              |
-| --------------------------------- | --------------------------------------------------------------------- |
-| `name`                            | the HTML is included in `FormData` and in regular form submissions    |
-| `required`                        | an empty editor blocks submission and focus moves into the text       |
-| `<button type="reset">`           | restores the initial content                                          |
-| `disabled`, `<fieldset disabled>` | disables editing and excludes the field from `FormData`               |
-| `readonly`                        | read-only, the value is still submitted                               |
-| `input` event                     | fires on every change (like `<textarea>`)                             |
-| `change` event                    | fires on blur if the content changed                                  |
-| `value` property                  | current HTML; setting it skips undo history and does not fire `input` |
+| Feature                           | Behavior                                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `name`                            | the HTML is included in `FormData` and in regular form submissions                                          |
+| `required`                        | an empty editor blocks submission and focus moves into the text                                             |
+| `maxlength`                       | as on a textarea: typing stops at the limit; a longer `value` from code makes the field invalid (`tooLong`) |
+| `<button type="reset">`           | restores the initial content                                                                                |
+| `disabled`, `<fieldset disabled>` | disables editing and excludes the field from `FormData`                                                     |
+| `readonly`                        | read-only, the value is still submitted                                                                     |
+| `input` event                     | fires on every change (like `<textarea>`)                                                                   |
+| `change` event                    | fires on blur if the content changed                                                                        |
+| `value` property                  | current HTML; setting it skips undo history and does not fire `input`                                       |
 
 ## Configuration
 
 Attributes are read when the element connects: `toolbar`, `menubar`, `statusbar="false"`,
-`placeholder`, `language`, `mode`. Pass any other core option through the `init` property
+`placeholder`, `maxlength`, `language`, `mode`. Pass any other core option through the `init` property
 **before** inserting the element:
 
 ```ts
