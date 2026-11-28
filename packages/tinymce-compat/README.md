@@ -34,7 +34,7 @@ easy to review.
 <!-- before -->
 <script src="https://cdn.tiny.cloud/1/your-api-key/tinymce/7/tinymce.min.js"></script>
 <!-- after -->
-<script src="https://cdn.jsdelivr.net/npm/@novaprose/tinymce-compat@0.11/dist/tinymce.global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@novaprose/tinymce-compat@0.12/dist/tinymce.global.js"></script>
 
 <script>
   tinymce.init({

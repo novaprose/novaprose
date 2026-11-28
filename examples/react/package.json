@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@novaprose/core": "^0.11.0",
-    "@novaprose/react": "^0.11.0",
+    "@novaprose/core": "^0.12.0",
+    "@novaprose/react": "^0.12.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

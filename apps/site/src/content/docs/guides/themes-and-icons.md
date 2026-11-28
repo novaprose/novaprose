@@ -131,7 +131,7 @@ Without a bundler, link the same files from a CDN after the editor's style sheet
 ```html
 <link
   rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@novaprose/core@0.11/src/skins/compact.css"
+  href="https://cdn.jsdelivr.net/npm/@novaprose/core@0.12/src/skins/compact.css"
 />
 ```
 
@@ -157,7 +157,7 @@ install:
 
 ```html
 <script type="module">
-  import tabler from 'https://cdn.jsdelivr.net/npm/@novaprose/core@0.11/dist/icons/tabler.js';
+  import tabler from 'https://cdn.jsdelivr.net/npm/@novaprose/core@0.12/dist/icons/tabler.js';
   NovaProse.createEditor({ element: document.querySelector('#editor'), icons: tabler });
 </script>
 ```

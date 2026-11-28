@@ -8,6 +8,6 @@
     "migrate:write": "novaprose-migrate migrate project --write"
   },
   "dependencies": {
-    "@novaprose/tinymce-compat": "^0.11.0"
+    "@novaprose/tinymce-compat": "^0.12.0"
   }
 }

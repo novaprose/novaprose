@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@novaprose/core": "^0.11.0",
-    "@novaprose/vue": "^0.11.0",
+    "@novaprose/core": "^0.12.0",
+    "@novaprose/vue": "^0.12.0",
     "vue": "^3.5.0"
   },
   "devDependencies": {

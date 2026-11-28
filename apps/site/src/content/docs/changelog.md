@@ -9,7 +9,12 @@ All packages in this repository are versioned together. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/)
 (until 1.0, minor versions may contain breaking changes).
 
-## Unreleased
+## 0.12.0 — 2026-11-28
+
+Files in the editor: the `drive` plugin uploads, organizes and inserts files and images, and is the
+Browse button of the link, image and video dialogs; `apps/drive-server` is the open file server
+behind it, run on your own machines. Nothing changes for existing setups: without the plugin the
+dialogs and uploads work as before.
 
 ### Files (Nova Drive)
 
