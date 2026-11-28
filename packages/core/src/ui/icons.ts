@@ -139,6 +139,9 @@ export const icons = {
   tableDelete: svg(
     '<path d="M12 3v17a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H3" /><path d="m16.5 16.5 5 5" /><path d="m16.5 21.5 5-5" />',
   ),
+  selectCells: svg(
+    '<path d="M12 3v17a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1H3" /><path d="m16 19 2 2 4-4" />',
+  ),
   chevronUp: svg('<path d="m18 15-6-6-6 6" />'),
   search: svg('<path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" />'),
   fullscreen: svg(

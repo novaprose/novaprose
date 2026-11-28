@@ -49,6 +49,8 @@ interface TableModule {
   getCellProps(state: EditorState): Required<CellProps> | null;
   setCellProps(props: CellProps): Command;
   sortTable(direction: SortDirection, locale?: string): Command;
+  toggleCellPick: Command;
+  isCellPicking(state: EditorState): boolean;
 }
 
 let tables: TableModule | null = null;
@@ -132,6 +134,14 @@ export function setCellProps(props: CellProps): Command {
 export function sortTable(direction: SortDirection, locale?: string): Command {
   return (state, dispatch, view) =>
     tables ? tables.sortTable(direction, locale)(state, dispatch, view) : false;
+}
+
+/** "Select cells" on touch screens: taps select the cells between the start and the tapped one. */
+export const toggleCellPick: Command = (state, dispatch, view) =>
+  tables ? tables.toggleCellPick(state, dispatch, view) : false;
+
+export function isCellPicking(state: EditorState): boolean {
+  return tables?.isCellPicking(state) ?? false;
 }
 
 // ---------- the light part ----------

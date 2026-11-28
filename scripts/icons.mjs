@@ -76,6 +76,7 @@ const editor = {
   tableProps: 'table-properties',
   cellProps: 'table-config',
   tableDelete: 'grid-2x2-x',
+  selectCells: 'grid-2x2-check',
   chevronUp: 'chevron-up',
   search: 'search',
   fullscreen: 'maximize',

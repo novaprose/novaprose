@@ -172,6 +172,7 @@ const de: LanguagePack = {
   'table.colHeader': 'Kopfspalte',
   'table.cellBackground': 'Zellenhintergrund',
   'table.delete': 'Tabelle löschen',
+  'table.selectCells': 'Zellen auswählen',
   'table.sort': 'Sortieren',
   'table.sortAsc': 'Sortieren A → Z, 1 → 9',
   'table.sortDesc': 'Sortieren Z → A, 9 → 1',

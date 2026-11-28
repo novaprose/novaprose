@@ -172,6 +172,7 @@ const it: LanguagePack = {
   'table.colHeader': 'Colonna di intestazione',
   'table.cellBackground': 'Sfondo della cella',
   'table.delete': 'Elimina tabella',
+  'table.selectCells': 'Seleziona celle',
   'table.sort': 'Ordina',
   'table.sortAsc': 'Ordina A → Z, 1 → 9',
   'table.sortDesc': 'Ordina Z → A, 9 → 1',

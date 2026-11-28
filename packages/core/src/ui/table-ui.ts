@@ -7,10 +7,12 @@ import {
   hasHeaderColumn,
   hasHeaderRow,
   insertTable,
+  isCellPicking,
   isInTable,
   setCellBackground,
   tableCommands,
   tableRect,
+  toggleCellPick,
 } from '../tables';
 import { createColorPanel, defaultColors } from './color-panel';
 import { icons } from './icons';
@@ -71,6 +73,10 @@ export function registerTableUi(editor: Editor): void {
     (e) => hasHeaderColumn(e.view.state),
   );
   button('tabledelete', 'table.delete', icons.tableDelete, tableCommands.deleteTable);
+  // Touch screens: taps select cells (a finger can't Shift+click or drag across them).
+  button('tableselectcells', 'table.selectCells', icons.selectCells, toggleCellPick, (e) =>
+    isCellPicking(e.view.state),
+  );
 
   registry.addPanelButton('tablecellbackground', {
     icon: icons.highlight,
@@ -124,12 +130,15 @@ export function registerTableUi(editor: Editor): void {
     onAction: (e) => void import('./table-dialogs').then((m) => m.openCellProps(e)),
   });
 
+  // A screen with touch (a phone, a tablet, a laptop with a touch screen) gets "Select cells" first.
+  const touch = typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches;
   registry.addContextToolbar('table', {
     label: t('table.toolbar'),
     predicate: (e) => isInTable(e.view.state),
     anchor: (e) => tableRect(e),
     placement: 'bottom-start',
     items:
+      (touch ? 'tableselectcells | ' : '') +
       'tableinsertrowbefore tableinsertrowafter tabledeleterow | ' +
       'tableinsertcolbefore tableinsertcolafter tabledeletecol | ' +
       'tablemergecells tablesplitcells | tablerowheader tablecolheader tablecellbackground | ' +

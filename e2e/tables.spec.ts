@@ -73,3 +73,30 @@ test('a narrow screen: a wide table scrolls inside the editor, the page does not
     .evaluate((el) => el.scrollWidth > el.clientWidth);
   expect(wrapperScrolls).toBe(true);
 });
+
+test('a touch screen: "Select cells", then a tap selects a block of cells to merge', async ({
+  page,
+  isMobile,
+}) => {
+  await open(page, TABLE);
+  const cell = (text: string) => page.locator('.nova-prosemirror').getByText(text, { exact: true });
+  const select = contextButton(page, 'tableselectcells');
+  if (!isMobile) {
+    // A mouse has Shift+click and dragging: the table toolbar doesn't offer the button.
+    await cell('Hosting').click();
+    await expect(contextButton(page, 'advtablesort')).toBeVisible();
+    await expect(select).toHaveCount(0);
+    return;
+  }
+  await cell('Hosting').tap();
+  await select.tap();
+  await expect(select).toHaveAttribute('aria-pressed', 'true');
+  const selected = page.locator('.nova-prosemirror .selectedCell');
+  await expect(selected).toHaveCount(1);
+  await cell('$45').tap();
+  await expect(selected).toHaveCount(4);
+  await contextButton(page, 'tablemergecells').tap();
+  await expect.poll(() => html(page)).toContain('<td colspan="2" rowspan="2">');
+  // Merging changed the document: the mode is over.
+  await expect(select).toHaveAttribute('aria-pressed', 'false');
+});

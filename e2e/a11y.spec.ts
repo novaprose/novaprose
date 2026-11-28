@@ -705,5 +705,20 @@ for (const theme of ['light', 'dark'] as const) {
       );
       await audit(page, 'language menu');
     });
+
+    test.describe('a touch screen', () => {
+      test.use({ hasTouch: true });
+
+      test('picking table cells: "Select cells" pressed, two cells selected', async ({ page }) => {
+        await open(page, theme);
+        await page.locator('.nova-prosemirror td').first().tap();
+        const select = page.locator('.nova-context-toolbar [data-control="tableselectcells"]');
+        await select.tap();
+        await expect(select).toHaveAttribute('aria-pressed', 'true');
+        await page.locator('.nova-prosemirror td').last().tap();
+        await expect(page.locator('.nova-prosemirror .selectedCell')).toHaveCount(2);
+        await audit(page, 'picking table cells');
+      });
+    });
   });
 }

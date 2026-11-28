@@ -172,6 +172,7 @@ const ptBR: LanguagePack = {
   'table.colHeader': 'Coluna de cabeçalho',
   'table.cellBackground': 'Fundo da célula',
   'table.delete': 'Excluir tabela',
+  'table.selectCells': 'Selecionar células',
   'table.sort': 'Classificar',
   'table.sortAsc': 'Classificar A → Z, 1 → 9',
   'table.sortDesc': 'Classificar Z → A, 9 → 1',

@@ -173,6 +173,7 @@ const ru: LanguagePack = {
   'table.colHeader': 'Столбец заголовков',
   'table.cellBackground': 'Фон ячейки',
   'table.delete': 'Удалить таблицу',
+  'table.selectCells': 'Выделить ячейки',
   'table.sort': 'Сортировка',
   'table.sortAsc': 'Сортировать А → Я, 1 → 9',
   'table.sortDesc': 'Сортировать Я → А, 9 → 1',

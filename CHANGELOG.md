@@ -6,6 +6,13 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### Tables
+
+- Touch screens can select several cells: **Select cells** (`tableselectcells`) starts the table
+  toolbar there; the cell you are in becomes the first, and a tap on another cell selects every
+  cell between the two, ready to merge, color or delete. Any change to the document, the button or
+  Esc ends it.
+
 ### Migrating from TinyMCE
 
 - `npx @novaprose/tinymce-compat migrate` moves a TinyMCE project to the compatibility layer: script

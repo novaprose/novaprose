@@ -12,6 +12,10 @@ properties. The **Table** menu has the row, column and cell commands too.
   in the last cell adds a row.
 - Drag across cells, or hold <kbd>Shift</kbd> with the arrows, to select several (to merge them, or
   to give them a color).
+- On a touch screen, where a finger scrolls instead of selecting, the table toolbar starts with
+  **Select cells**: the cell you are in becomes the first, and a tap on another cell selects every
+  cell between the two (tap again to change the block). Merging or any other change ends it, and
+  so do the button and <kbd>Esc</kbd>. The button is `tableselectcells`, for a toolbar of your own.
 - **Table properties** set the width (`100%`, `600px`) and alignment; **Cell properties** set the
   vertical alignment, header or data cell and the column width, which also works on touch screens.
 - Wide tables scroll inside the editor on narrow screens.

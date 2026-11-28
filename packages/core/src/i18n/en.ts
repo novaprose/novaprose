@@ -180,6 +180,7 @@ export const en = {
   'table.colHeader': 'Header column',
   'table.cellBackground': 'Cell background',
   'table.delete': 'Delete table',
+  'table.selectCells': 'Select cells',
   'table.sort': 'Sort',
   'table.sortAsc': 'Sort A → Z, 1 → 9',
   'table.sortDesc': 'Sort Z → A, 9 → 1',

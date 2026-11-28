@@ -79,6 +79,10 @@ const MAP = {
     ['gear-six', 'gear'],
   ],
   tableDelete: [['table-minus', 'table-off'], ['x-square']],
+  selectCells: [
+    ['table-check', 'select-all'],
+    ['selection-all', 'selection'],
+  ],
   chevronUp: [['chevron-up'], ['caret-up']],
   search: [['search'], ['magnifying-glass']],
   fullscreen: [['maximize'], ['arrows-out']],

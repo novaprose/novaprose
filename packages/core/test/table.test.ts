@@ -6,8 +6,10 @@ import {
   hasHeaderColumn,
   hasHeaderRow,
   insertTable,
+  isCellPicking,
   setCellBackground,
   tableCommands,
+  toggleCellPick,
 } from '../src/table';
 
 let editor: Editor | null = null;
@@ -177,5 +179,106 @@ describe('tables: commands', () => {
     cell.click();
     expect(e.getHTML().match(/<tr>/g)).toHaveLength(2);
     expect(e.getHTML().match(/<th>/g)).toHaveLength(4);
+  });
+});
+
+describe('tables: picking cells with taps (touch screens)', () => {
+  const T3x2 =
+    '<table><tbody><tr><td><p>a</p></td><td><p>b</p></td><td><p>c</p></td></tr>' +
+    '<tr><td><p>d</p></td><td><p>e</p></td><td><p>f</p></td></tr></tbody></table><p>after</p>';
+
+  /** A tap on the text at a position: the click event on its element; whether it was taken. */
+  const tap = (e: Editor, pos: number) => {
+    const { node } = e.view.domAtPos(pos);
+    const element = node instanceof Element ? node : node.parentElement!;
+    return !element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  };
+
+  const selected = (e: Editor) => {
+    const { selection } = e.view.state;
+    if (!(selection instanceof CellSelection)) return null;
+    const cells: string[] = [];
+    selection.forEachCell((cell) => cells.push(cell.textContent));
+    return cells;
+  };
+
+  it('on: the cell with the cursor is the start; a tap selects every cell up to the tapped one', async () => {
+    const e = mount(T3x2);
+    await e.ready;
+    cursorInCell(e, 0);
+    const picking = () => isCellPicking(e.view.state);
+    expect(picking()).toBe(false);
+    expect(e.exec(toggleCellPick)).toBe(true);
+    expect(picking()).toBe(true);
+    expect(selected(e)).toEqual(['a']);
+    // A tap on "e" (row 2, column 2): a, b, d, e; another tap moves the end, the start stays.
+    expect(tap(e, cellPos(e, 4) + 2)).toBe(true);
+    expect(selected(e)).toEqual(['a', 'b', 'd', 'e']);
+    expect(tap(e, cellPos(e, 2) + 2)).toBe(true);
+    expect(selected(e)).toEqual(['a', 'b', 'c']);
+    // A tap outside the table is an ordinary tap.
+    let after = -1;
+    e.view.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === 'after') after = pos;
+    });
+    expect(tap(e, after + 1)).toBe(false);
+    // The toolbar acts on the selected cells; a change to the document ends the mode.
+    expect(e.exec(tableCommands.mergeCells)).toBe(true);
+    expect(picking()).toBe(false);
+    expect(e.getHTML()).toContain('<td colspan="3">');
+  });
+
+  it('off with the button again, Escape, or when the selection leaves the table', async () => {
+    const e = mount(T3x2);
+    await e.ready;
+    cursorInCell(e, 5);
+    e.exec(toggleCellPick);
+    e.exec(toggleCellPick);
+    expect(isCellPicking(e.view.state)).toBe(false);
+    expect(tap(e, cellPos(e, 0) + 2)).toBe(false);
+
+    e.exec(toggleCellPick);
+    const escape = new KeyboardEvent('keydown', { key: 'Escape' });
+    expect(e.view.someProp('handleKeyDown', (f) => f(e.view, escape))).toBe(true);
+    expect(isCellPicking(e.view.state)).toBe(false);
+
+    e.exec(toggleCellPick);
+    e.view.dispatch(e.view.state.tr.setSelection(TextSelection.atEnd(e.view.state.doc)));
+    expect(isCellPicking(e.view.state)).toBe(false);
+    // Outside a table there is nothing to pick.
+    expect(e.can(toggleCellPick)).toBe(false);
+  });
+
+  it('a tap in another table is an ordinary tap', async () => {
+    const e = mount(`${T2x2}<p>between</p>${T2x2}`);
+    await e.ready;
+    cursorInCell(e, 0);
+    e.exec(toggleCellPick);
+    expect(tap(e, cellPos(e, 5) + 2)).toBe(false);
+    expect(tap(e, cellPos(e, 3) + 2)).toBe(true);
+    expect(selected(e)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('the button is in the table toolbar on a touch screen only', () => {
+    const toolbarItems = (coarse: boolean) => {
+      const original = window.matchMedia;
+      window.matchMedia = ((query: string) =>
+        ({
+          matches: coarse && query.includes('coarse'),
+          media: query,
+        }) as MediaQueryList) as typeof window.matchMedia;
+      try {
+        const e = mount(T2x2);
+        const items = e.ui.registry.getContextToolbars().find(([name]) => name === 'table')![1]
+          .items;
+        e.destroy();
+        editor = null;
+        return items;
+      } finally {
+        window.matchMedia = original;
+      }
+    };
+    expect(toolbarItems(true)).toMatch(/^tableselectcells \| /);
+    expect(toolbarItems(false)).not.toContain('tableselectcells');
   });
 });

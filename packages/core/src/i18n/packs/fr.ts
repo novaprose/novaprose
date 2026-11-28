@@ -172,6 +172,7 @@ const fr: LanguagePack = {
   'table.colHeader': "Colonne d'en-tête",
   'table.cellBackground': 'Arrière-plan de la cellule',
   'table.delete': 'Supprimer le tableau',
+  'table.selectCells': 'Sélectionner des cellules',
   'table.sort': 'Trier',
   'table.sortAsc': 'Trier A → Z, 1 → 9',
   'table.sortDesc': 'Trier Z → A, 9 → 1',

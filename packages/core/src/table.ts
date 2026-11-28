@@ -1,12 +1,13 @@
 import { keymap } from 'prosemirror-keymap';
 import { Fragment, type Node as PMNode } from 'prosemirror-model';
-import { type Command, type EditorState, type Plugin } from 'prosemirror-state';
+import { Plugin, PluginKey, type Command, type EditorState } from 'prosemirror-state';
 import {
   addColumnAfter,
   addColumnBefore,
   addRowAfter,
   addRowBefore,
   CellSelection,
+  cellAround,
   columnResizing,
   deleteColumn,
   deleteRow,
@@ -40,12 +41,105 @@ const nextCellOrNewRow: Command = (state, dispatch, view) => {
   return goToNextCell(1)(next, dispatch, view);
 };
 
+// ---------- picking cells with taps ----------
+//
+// A finger can't Shift+click, and dragging it across cells scrolls the page: "Select cells" (the
+// table toolbar on touch screens) turns on a mode where the cell the selection is in becomes the
+// start, and a tap on another cell of the table selects every cell between the two. The mode ends
+// with the button, Escape, any change to the document (merging, deleting a row, typing) or when
+// the selection leaves the table.
+
+const pickKey = new PluginKey<{ anchor: number } | null>('nova-cell-pick');
+
+const isCell = (node: PMNode | null | undefined) => {
+  const role = node?.type.spec.tableRole as string | undefined;
+  return role === 'cell' || role === 'header_cell';
+};
+
+/** The position before the cell the selection starts in (a cell selection's anchor). */
+function anchorCell(state: EditorState): number | null {
+  const { selection } = state;
+  if (selection instanceof CellSelection) return selection.$anchorCell.pos;
+  return cellAround(selection.$from)?.pos ?? null;
+}
+
+function cellPickPlugin(): Plugin {
+  return new Plugin<{ anchor: number } | null>({
+    key: pickKey,
+    state: {
+      init: () => null,
+      apply(tr, value, _old, state) {
+        const meta = tr.getMeta(pickKey) as { anchor: number } | null | undefined;
+        if (meta !== undefined) return meta;
+        if (!value || tr.docChanged || !isInTable(state)) return null;
+        return value;
+      },
+    },
+    props: {
+      handleDOMEvents: {
+        // The click event, not handleClick: after a touch ProseMirror leaves the tap to the browser
+        // (its mousedown handling is skipped), but the click comes for taps and mouse clicks alike.
+        click(view, event) {
+          const pick = pickKey.getState(view.state);
+          if (!pick) return false;
+          const target = event.target instanceof Element ? event.target.closest('td, th') : null;
+          if (!target || !view.dom.contains(target)) return false;
+          let inside: number;
+          try {
+            inside = view.posAtDOM(target, 0);
+          } catch {
+            return false;
+          }
+          const { doc } = view.state;
+          const head = cellAround(doc.resolve(inside));
+          // A cell of the same table as the start; elsewhere a tap is an ordinary tap.
+          if (!head || !isCell(doc.nodeAt(pick.anchor))) return false;
+          if (head.node(-1) !== doc.resolve(pick.anchor).node(-1)) return false;
+          view.dispatch(
+            view.state.tr.setSelection(CellSelection.create(doc, pick.anchor, head.pos)),
+          );
+          event.preventDefault();
+          return true;
+        },
+      },
+      handleKeyDown(view, event) {
+        if (event.key !== 'Escape' || !pickKey.getState(view.state)) return false;
+        view.dispatch(view.state.tr.setMeta(pickKey, null));
+        return true;
+      },
+    },
+  });
+}
+
+/** "Select cells": on, the cell the selection is in is selected and becomes the start; off again. */
+export const toggleCellPick: Command = (state, dispatch) => {
+  if (pickKey.getState(state)) {
+    dispatch?.(state.tr.setMeta(pickKey, null));
+    return true;
+  }
+  const anchor = anchorCell(state);
+  if (anchor === null || !isCell(state.doc.nodeAt(anchor))) return false;
+  dispatch?.(
+    state.tr
+      .setSelection(CellSelection.create(state.doc, anchor))
+      .setMeta(pickKey, { anchor })
+      .scrollIntoView(),
+  );
+  return true;
+};
+
+/** Whether "Select cells" is on. */
+export function isCellPicking(state: EditorState): boolean {
+  return !!pickKey.getState(state);
+}
+
 export function tablePlugins(): Plugin[] {
   return [
     // defaultCellMinWidth is the minimum for columns without a set width (100px by default:
     // a table of 5+ columns ran off the edge of a narrow editor too early).
     columnResizing({ cellMinWidth: 48, defaultCellMinWidth: 48, View: NovaTableView }),
     tableEditing(),
+    cellPickPlugin(),
     keymap({
       Tab: nextCellOrNewRow,
       'Shift-Tab': goToNextCell(-1),
