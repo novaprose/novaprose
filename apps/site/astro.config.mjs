@@ -84,6 +84,7 @@ export default defineConfig({
             { slug: 'guides/themes-and-icons' },
             { slug: 'guides/headless' },
             { slug: 'guides/images' },
+            { slug: 'guides/files' },
             { slug: 'guides/embeds' },
             { slug: 'guides/tables' },
             { slug: 'guides/pasting-from-office' },

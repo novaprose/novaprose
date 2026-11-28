@@ -99,6 +99,10 @@ const editor = {
   edit: 'pencil',
   resizeHandle: 'grip-horizontal',
   browse: 'folder-open',
+  // Files (the drive plugin): a folder, any other file, a new folder.
+  folder: 'folder',
+  file: 'file',
+  folderPlus: 'folder-plus',
   mergeTags: 'braces',
   resizeHandleBoth: 'move-diagonal-2',
   // Toggle button of a plugin sidebar (registry.addSidebar) when no icon is given.

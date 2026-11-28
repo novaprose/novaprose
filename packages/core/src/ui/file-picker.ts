@@ -1,4 +1,5 @@
 import type { Editor } from '../editor';
+import { filePickerOf } from '../services';
 import { h, icon } from './dom';
 import { icons } from './icons';
 
@@ -26,7 +27,8 @@ export type FilePicker = (request: {
 }) => Promise<FilePickResult | null | undefined> | FilePickResult | null | undefined;
 
 /**
- * Adds a "Browse" button to an address field when options.filePicker is set.
+ * Adds a "Browse" button to an address field when there is a file picker: options.filePicker, or
+ * one a plugin offers (the drive).
  * onPick fills in the dialog's other fields (link text, alt…).
  */
 export function attachFilePicker(
@@ -35,7 +37,8 @@ export function attachFilePicker(
   type: FilePickType,
   onPick?: (result: FilePickResult) => void,
 ): void {
-  const { filePicker: picker, filePickerTypes: types } = editor.options;
+  const picker = filePickerOf(editor);
+  const types = editor.options.filePickerTypes;
   if (!picker || (types && !types.includes(type))) return;
   const { input } = field;
   const button = h(

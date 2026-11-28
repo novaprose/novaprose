@@ -76,3 +76,4 @@ registerPlugin('suggestions', suggestions);
 registerPlugin('directionality', () => import('./directionality'));
 registerPlugin('advlist', () => import('./advlist'));
 registerPlugin('revisionhistory', () => import('./revisionhistory'));
+registerPlugin('drive', () => import('./drive'));

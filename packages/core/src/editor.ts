@@ -31,6 +31,7 @@ import type { MentionsOptions } from './plugins/mentions';
 import type { MergeTagsOptions } from './plugins/mergetags';
 import type { QuickbarsOptions } from './plugins/quickbars';
 import type { RevisionHistoryOptions } from './plugins/revisionhistory';
+import type { DriveOptions } from './plugins/drive';
 import { dropCursor } from 'prosemirror-dropcursor';
 import { gapCursor } from 'prosemirror-gapcursor';
 import { history } from 'prosemirror-history';
@@ -141,6 +142,8 @@ export interface PluginOptions {
   mentions?: MentionsOptions;
   mergetags?: MergeTagsOptions;
   revisionhistory?: RevisionHistoryOptions;
+  /** Files and folders (Nova Drive): the server's url and token, or your own adapter. */
+  drive?: DriveOptions;
   autosave?: AutosaveOptions;
   quickbars?: QuickbarsOptions;
   codesample?: CodeSampleOptions;

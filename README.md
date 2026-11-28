@@ -153,6 +153,7 @@ playground: http://localhost:5173/element.html.
 | `packages/tinymce-compat` | `@novaprose/tinymce-compat`: runs existing `tinymce.init()` configurations       |
 | `apps/playground`         | playground for manual checks                                                     |
 | `apps/sync-server`        | collaboration server (Docker)                                                    |
+| `apps/drive-server`       | file server for the `drive` plugin: folders, uploads, JWT (Docker)               |
 | `apps/site`               | the novaprose.com website                                                        |
 | `examples`                | examples (React, Vue, CDN, server); checked before a release (`verify:examples`) |
 | `docs/RELEASING.md`       | how releases are made                                                            |

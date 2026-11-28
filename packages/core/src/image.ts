@@ -11,6 +11,7 @@ import {
 import type { EditorView } from 'prosemirror-view';
 import { insertImage } from './commands';
 import type { Editor } from './editor';
+import { uploadImageOf } from './services';
 import { nodesOf } from './commands';
 import { textField } from './ui/dialog';
 import { h, icon } from './ui/dom';
@@ -116,7 +117,7 @@ function startUpload(
   }
   const view = editor.view;
   const { t } = editor.ui;
-  const handler = editor.options.uploadImage;
+  const handler = uploadImageOf(editor);
   const notice = handler ? editor.ui.notify({ text: t('image.uploading'), timeout: 0 }) : null;
   const upload = handler
     ? handler(file, (percent) => notice?.setText(`${t('image.uploading')} ${Math.round(percent)}%`))
@@ -207,7 +208,7 @@ function replaceImageSrc(view: EditorView, from: string, to: string): void {
  * On error the image stays embedded: no content is lost, and the user sees a notification.
  */
 export async function uploadEmbeddedImage(editor: Editor, src: string): Promise<void> {
-  const handler = editor.options.uploadImage;
+  const handler = uploadImageOf(editor);
   const embedded = handler ? dataUrlToFile(src) : null;
   if (!handler || !embedded) return;
   const file = await prepareImage(editor, embedded);
@@ -259,7 +260,7 @@ export interface EmbeddedImageUpload {
  */
 export async function uploadEmbeddedImages(
   editor: Editor,
-  upload: UploadImageHandler | undefined = editor.options.uploadImage,
+  upload: UploadImageHandler | undefined = uploadImageOf(editor),
 ): Promise<EmbeddedImageUpload[]> {
   if (!upload) return [];
   const srcs = [...dataImageSrcs(editor.view.state.doc, nodesOf(editor.view.state).image)];
@@ -288,7 +289,7 @@ export function embeddedImageUploadPlugin(editor: Editor): Plugin {
   return new Plugin({
     key: new PluginKey('nova-embedded-image-upload'),
     appendTransaction(transactions, oldState, newState) {
-      if (!editor.options.uploadImage) return null;
+      if (!uploadImageOf(editor)) return null;
       const fromUser = transactions.some((tr) =>
         ['paste', 'drop'].includes(tr.getMeta('uiEvent') as string),
       );

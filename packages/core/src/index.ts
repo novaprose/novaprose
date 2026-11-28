@@ -219,6 +219,7 @@ export type { ExportWordOptions } from './plugins/exportword';
 export { getMentions, type MentionUser, type MentionsOptions } from './plugins/mentions';
 export type { MergeTag, MergeTagGroup, MergeTagsOptions } from './plugins/mergetags';
 export type { Revision, RevisionHistoryOptions } from './plugins/revisionhistory';
+export type { DriveAdapter, DriveItem, DriveListing, DriveOptions } from './plugins/drive';
 export type { PluginOptions } from './editor';
 export type { AutosaveOptions } from './plugins/autosave';
 export type { QuickbarsOptions } from './plugins/quickbars';

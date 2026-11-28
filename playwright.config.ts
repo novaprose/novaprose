@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
 /**
@@ -33,6 +35,14 @@ export default defineConfig({
       url: 'http://localhost:1234/health',
       reuseExistingServer: !process.env.CI,
       env: { PORT: '1234', NOVA_SYNC_DB: ':memory:' },
+    },
+    {
+      // Drive server for ?drive=1: development mode (no tokens), files in a temporary folder; every
+      // test of e2e/drive.spec.ts works in a folder of its own.
+      command: 'node apps/drive-server/src/server.mjs --dev',
+      url: 'http://localhost:1235/health',
+      reuseExistingServer: !process.env.CI,
+      env: { PORT: '1235', NOVA_DRIVE_DIR: join(tmpdir(), 'novaprose-drive-e2e') },
     },
   ],
 });

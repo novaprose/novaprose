@@ -4,7 +4,7 @@ import type { Translator } from '../i18n';
 /** Which styles are already attached to the document or a shadow root (once per root). */
 const addedStyles = new WeakMap<Document | ShadowRoot, Set<string>>();
 import { openDialog, type DialogHandle, type DialogOptions } from './dialog';
-import { h } from './dom';
+import { activeElement, h } from './dom';
 import type { DialogData, DialogSpec } from './form-dialog-types';
 import { Notifications, type NotificationHandle, type NotificationOptions } from './notification';
 import { Popover, type PopoverOptions } from './popover';
@@ -166,15 +166,33 @@ export class UiManager {
   openDialog(
     options: Omit<DialogOptions, 'host' | 'cancelLabel' | 'closeLabel' | 'returnFocus'> & {
       cancelLabel?: string;
+      /**
+       * Over the dialog that is open (a file picker over the image dialog): that one stays, and
+       * focus goes back to where it was (the Browse button) when this one closes.
+       */
+      stack?: boolean;
     },
   ): DialogHandle {
+    const { stack = false, ...rest } = options;
+    if (stack) {
+      const opener = activeElement(this.overlayHost);
+      return openDialog({
+        cancelLabel: this.t('dialog.cancel'),
+        closeLabel: this.t('dialog.close'),
+        ...rest,
+        host: this.overlayHost,
+        iconSource: this.registry,
+        returnFocus: () =>
+          opener instanceof HTMLElement && opener.isConnected ? opener.focus() : this.focusEditor(),
+      });
+    }
     this.closePopover();
     this.dialogListeners.forEach((listener) => listener());
     this.currentDialog?.close();
     const handle = openDialog({
       cancelLabel: this.t('dialog.cancel'),
       closeLabel: this.t('dialog.close'),
-      ...options,
+      ...rest,
       host: this.overlayHost,
       iconSource: this.registry,
       returnFocus: this.focusEditor,

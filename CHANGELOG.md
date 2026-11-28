@@ -4,6 +4,23 @@ All packages in this repository are versioned together. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/)
 (until 1.0, minor versions may contain breaking changes).
 
+## Unreleased
+
+### Files (Nova Drive)
+
+- The `drive` plugin is a file manager in the editor: upload (a button, or dropping files on the window),
+  folders, search by name, rename, delete after asking, and insert — an image as an image, anything
+  else as a link with its name. It is the **Browse** of the link, image and video dialogs (opening over
+  them; the image field sees images only) and where pasted and dropped images upload (`/Uploads`),
+  unless your own `filePicker` and `uploadImage` are given. Keyboard: one tab stop, arrows, Enter,
+  Backspace, F2, Delete. See [Files](https://novaprose.com/guides/files/).
+- `apps/drive-server`: the open file server behind it — files on your disk, a JWT from your backend
+  opening one root folder (`viewer` only looks), a size limit and a quota, an allowlist of file
+  types, files served with nosniff and a sandboxing CSP, Range for video, Docker. Or serve the same
+  five requests from your own backend, or give the plugin your functions (`adapter`).
+- `editor.ui.openDialog({ stack: true })` opens a dialog over the one that is open (the files window
+  over the image dialog); focus goes back to where it was.
+
 ## 0.11.0 — 2026-11-28
 
 Moving from TinyMCE in one command, and the editor on a phone: `npx @novaprose/tinymce-compat

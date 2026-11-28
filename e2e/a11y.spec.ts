@@ -706,6 +706,18 @@ for (const theme of ['light', 'dark'] as const) {
       await audit(page, 'language menu');
     });
 
+    test('the files window (drive): the folder list, the toolbar, the actions', async ({
+      page,
+    }) => {
+      await open(page, theme, '&drive=1');
+      await control(page, 'drive');
+      const files = page.getByRole('dialog', { name: 'Files' });
+      await expect(files.getByRole('listbox')).toBeVisible();
+      await files.getByRole('button', { name: 'New folder' }).click();
+      await expect(files.getByRole('textbox', { name: 'Folder name' })).toBeVisible();
+      await audit(page, 'files window');
+    });
+
     test.describe('a touch screen', () => {
       test.use({ hasTouch: true });
 

@@ -1,4 +1,5 @@
 import { closeHistory } from 'prosemirror-history';
+import { uploadImageOf } from '../services';
 import type { Node as PMNode } from 'prosemirror-model';
 import { NodeSelection } from 'prosemirror-state';
 import type { Editor } from '../editor';
@@ -281,7 +282,7 @@ async function replaceImage(
     width: at.node.attrs.width,
     height: at.node.attrs.height,
   };
-  const handler = editor.options.uploadImage;
+  const handler = uploadImageOf(editor);
   // Read before finding the image: the document may change while the file is read.
   const embedded = handler ? null : await readAsDataUrl(file);
   const pos = findImageNode(editor, String(original.src), at.pos);
