@@ -58,6 +58,53 @@ detection. In zoneless apps the component calls `markForCheck` itself.
 Do not register the default `<novaprose-editor>` tag from `@novaprose/web-component` in the same
 app: both use the same selector.
 
+## Collaboration: who is here and whether it's saved
+
+With [`@novaprose/collab`](https://novaprose.com/guides/collaboration/), `collabState(plugin)` is a
+signal with the connection and the people in the document (cursor moves don't change it). Call it in
+an injection context (a field initializer or the constructor) or pass `{ injector }`; it stops
+listening when that context is destroyed.
+
+```ts
+import { Component, computed } from '@angular/core';
+import { collab } from '@novaprose/collab';
+import { collabState, NovaProseEditorComponent } from '@novaprose/angular';
+
+@Component({
+  selector: 'app-shared-editor',
+  imports: [NovaProseEditorComponent],
+  template: `
+    <p>{{ saved() }}</p>
+    <ul aria-label="In the document">
+      @for (p of state().participants; track p.clientId) {
+        <li [style.color]="p.color">{{ p.name }}{{ p.self ? ' (you)' : '' }}</li>
+      }
+    </ul>
+    <novaprose-editor [plugins]="[sync]" />
+  `,
+})
+export class SharedEditorComponent {
+  readonly sync = collab({
+    url: 'wss://sync.example.com',
+    document: 'post-42',
+    token: () => fetch('/api/sync-token').then((r) => r.text()), // a JWT from your backend
+    user: { name: 'Anna' },
+  });
+  readonly state = collabState(this.sync);
+  readonly saved = computed(() => {
+    const { status, unsyncedChanges } = this.state();
+    if (status === 'connecting') return 'Connecting…';
+    if (status === 'disconnected')
+      return 'Offline: your changes will be sent when the connection is back';
+    return unsyncedChanges > 0 ? 'Saving…' : 'All changes saved';
+  });
+}
+```
+
+`status` is `'connecting'`, `'connected'` or `'disconnected'`; `synced`: the document is in sync with
+the server; `unsyncedChanges`: local changes the server hasn't confirmed yet (0 means saved);
+`participants`: `{ clientId, name, color, self }`, your own client first.
+
 ## License
 
 MIT

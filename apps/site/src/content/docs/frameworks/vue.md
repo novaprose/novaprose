@@ -87,6 +87,53 @@ const words = useEditorState(editor, (e) => e.getText().split(/\s+/).filter(Bool
 - More: block type lists, links, colors, a menu over the selection —
   [Your own toolbar](https://novaprose.com/guides/headless/).
 
+## Collaboration: who is here and whether it's saved
+
+With [`@novaprose/collab`](https://novaprose.com/guides/collaboration/), `useCollabState` follows the
+connection and the people in the document. The ref changes when they do; cursor moves don't count.
+
+```vue
+<script setup lang="ts">
+import { collab } from '@novaprose/collab';
+import { computed } from 'vue';
+import { useCollabState, useEditor } from '@novaprose/vue';
+
+const props = defineProps<{ token: string; name: string }>();
+const sync = collab({
+  url: 'wss://sync.example.com',
+  document: 'post-42',
+  token: props.token,
+  user: { name: props.name },
+});
+const { el } = useEditor({ plugins: [sync] });
+const state = useCollabState(sync);
+const saved = computed(() =>
+  state.value?.status === 'connected'
+    ? state.value.unsyncedChanges > 0
+      ? 'Saving…'
+      : 'All changes saved'
+    : state.value?.status === 'connecting'
+      ? 'Connecting…'
+      : 'Offline: your changes will be sent when the connection is back',
+);
+</script>
+
+<template>
+  <p>{{ saved }}</p>
+  <ul aria-label="In the document">
+    <li v-for="p in state?.participants" :key="p.clientId" :style="{ color: p.color }">
+      {{ p.name }}{{ p.self ? ' (you)' : '' }}
+    </li>
+  </ul>
+  <div ref="el" />
+</template>
+```
+
+- `status`: `'connecting'`, `'connected'` or `'disconnected'`; `synced`: the document is in sync with
+  the server; `unsyncedChanges`: local changes the server hasn't confirmed yet (0 means saved);
+  `participants`: `{ clientId, name, color, self }`, your own client first.
+- The source can be a ref or a getter; any object with `state()` and `subscribe(listener)` works.
+
 ## Node views: draw a node with a component
 
 ```vue

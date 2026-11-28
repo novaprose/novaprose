@@ -1,10 +1,17 @@
 import '@angular/compiler';
-import { Component, provideZonelessChangeDetection, ViewChild, type Type } from '@angular/core';
+import {
+  Component,
+  createEnvironmentInjector,
+  EnvironmentInjector,
+  provideZonelessChangeDetection,
+  ViewChild,
+  type Type,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BrowserTestingModule, platformBrowserTesting } from '@angular/platform-browser/testing';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { NovaProseEditorComponent } from '../src/public-api';
+import { collabState, NovaProseEditorComponent } from '../src/public-api';
 
 beforeAll(() => {
   TestBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting(), {
@@ -155,5 +162,31 @@ describe('NovaProseEditorComponent', () => {
     editor.on('destroy', () => (destroyed = true));
     fixture.destroy();
     expect(destroyed).toBe(true);
+  });
+});
+
+describe('collabState', () => {
+  it('a signal that follows the source and stops when its injector is destroyed', () => {
+    let state = { status: 'connecting' };
+    const listeners = new Set<(next: typeof state) => void>();
+    const source = {
+      state: () => state,
+      subscribe(listener: (next: typeof state) => void) {
+        listeners.add(listener);
+        return () => void listeners.delete(listener);
+      },
+    };
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+    const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    const signal = collabState(source, { injector });
+    expect(signal().status).toBe('connecting');
+    state = { status: 'connected' };
+    listeners.forEach((listener) => listener(state));
+    expect(signal().status).toBe('connected');
+    injector.destroy();
+    expect(listeners.size).toBe(0);
+    // In an injection context, without passing an injector.
+    TestBed.runInInjectionContext(() => collabState(source));
+    expect(listeners.size).toBe(1);
   });
 });

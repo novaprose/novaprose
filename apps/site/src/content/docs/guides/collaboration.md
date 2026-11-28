@@ -48,6 +48,35 @@ rendering pages).
 Wait for `onSynced` before letting users type into a brand-new document; until then the editor
 shows only what this browser knows.
 
+## Show who is here and whether it's saved
+
+The plugin keeps a small state for your interface: `state()` returns it, `subscribe(listener)` calls
+the listener after every change (cursor moves don't count) and returns a function that stops it.
+
+```ts
+const sync = collab({ url: 'wss://sync.example.com', document: 'post-42', token, user });
+createEditor({ element, plugins: [sync] });
+
+sync.subscribe(({ status, unsyncedChanges, participants }) => {
+  badge.textContent =
+    status !== 'connected' ? 'Offline' : unsyncedChanges > 0 ? 'Saving…' : 'All changes saved';
+  people.textContent = participants.map((p) => p.name).join(', ');
+});
+```
+
+- `status`: `'connecting'`, `'connected'` or `'disconnected'`. While offline people keep typing;
+  their changes are sent when the connection is back.
+- `synced`: the document is in sync with the server since the last (re)connection.
+- `unsyncedChanges`: local changes the server hasn't confirmed yet; 0 means everything is saved.
+- `participants`: `{ clientId, name, color, self }`, your own client first (one person in two tabs
+  is two participants).
+
+In React and Vue, `useCollabState(sync)` re-renders with it
+([React](/frameworks/react/#collaboration-who-is-here-and-whether-its-saved),
+[Vue](/frameworks/vue/#collaboration-who-is-here-and-whether-its-saved)); in Angular,
+`collabState(sync)` is a signal
+([Angular](/frameworks/angular/#collaboration-who-is-here-and-whether-its-saved)).
+
 ## Run the server
 
 The sync server is a small Node program (Docker image included) that stores documents in SQLite

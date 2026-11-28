@@ -51,6 +51,21 @@ export interface CollabParticipant {
   self: boolean;
 }
 
+/** What the plugin knows about the connection and the people in the document, for your own UI. */
+export interface CollabState {
+  /**
+   * The connection to the sync server. With your own `ydoc` the plugin can't see your transport:
+   * it says 'connected' while the editor exists.
+   */
+  status: CollabStatus;
+  /** The document is in sync with the server since the last (re)connection. */
+  synced: boolean;
+  /** Local changes the server hasn't confirmed yet: 0 means everything is saved. */
+  unsyncedChanges: number;
+  /** Who is in the document now; your own client comes first. */
+  participants: readonly CollabParticipant[];
+}
+
 export interface CollabOptions {
   /** Address of the sync server (wss://…). */
   url?: string;
@@ -158,7 +173,10 @@ interface Connection {
 /** How long to wait for the server's answer to a request. */
 const REQUEST_TIMEOUT = 15_000;
 
-function connect(options: CollabOptions): Connection {
+function connect(
+  options: CollabOptions,
+  report: (change: Partial<CollabState>) => void,
+): Connection {
   if (options.ydoc) {
     const awareness = options.awareness ?? new Awareness(options.ydoc);
     return { ydoc: options.ydoc, awareness, destroy: () => {} };
@@ -178,8 +196,17 @@ function connect(options: CollabOptions): Connection {
     name: options.document,
     document: ydoc,
     ...(options.token !== undefined ? { token: options.token } : {}),
-    onStatus: ({ status }) => options.onStatus?.(status as CollabStatus),
-    onSynced: () => options.onSynced?.(),
+    onStatus: ({ status }) => {
+      const value = status as CollabStatus;
+      // Not connected means not in sync: the provider says "synced" again after the next handshake.
+      report(value === 'connected' ? { status: value } : { status: value, synced: false });
+      options.onStatus?.(value);
+    },
+    onSynced: () => {
+      report({ synced: true });
+      options.onSynced?.();
+    },
+    onUnsyncedChanges: ({ number }) => report({ unsyncedChanges: number }),
     onAuthenticationFailed: ({ reason }) => options.onAuthenticationFailed?.(reason),
     onStateless: ({ payload }) => {
       let reply: Record<string, unknown>;
@@ -227,12 +254,59 @@ export type CollabPlugin = NovaPlugin & {
    * plugin). Only when connected by url (there are no versions with your own ydoc).
    */
   versions(): VersionSource;
+  /** The current state: a new object after every change, so it can be compared by reference. */
+  state(): CollabState;
+  /**
+   * Calls `listener` with the new state after every change and returns a function that stops it.
+   * The React, Vue and Angular packages wrap it (`useCollabState`, `collabState`).
+   */
+  subscribe(listener: (state: CollabState) => void): () => void;
 };
+
+function sameParticipants(a: readonly CollabParticipant[], b: readonly CollabParticipant[]) {
+  return (
+    a.length === b.length &&
+    a.every((p, i) => {
+      const q = b[i]!;
+      return (
+        p.clientId === q.clientId && p.name === q.name && p.color === q.color && p.self === q.self
+      );
+    })
+  );
+}
 
 /** The collaboration plugin. Passed as an object in `plugins` (not by name and not lazily). */
 export function collab(options: CollabOptions): CollabPlugin {
   let connection: Connection | null = null;
-  const get = () => (connection ??= connect(options));
+  let state: CollabState = {
+    status: options.ydoc ? 'connected' : 'connecting',
+    synced: Boolean(options.ydoc),
+    unsyncedChanges: 0,
+    participants: [],
+  };
+  const listeners = new Set<(state: CollabState) => void>();
+  // Cursor moves change the awareness too: listeners hear only about changes they can show.
+  const report = (change: Partial<CollabState>) => {
+    const next = { ...state, ...change };
+    if (
+      next.status === state.status &&
+      next.synced === state.synced &&
+      next.unsyncedChanges === state.unsyncedChanges &&
+      sameParticipants(next.participants, state.participants)
+    ) {
+      return;
+    }
+    state = next;
+    listeners.forEach((listener) => listener(next));
+  };
+  const get = () => {
+    if (!connection) {
+      connection = connect(options, report);
+      // A plugin reused after destroy (React StrictMode mounts twice): your own transport is back.
+      if (options.ydoc) report({ status: 'connected', synced: true });
+    }
+    return connection;
+  };
 
   const publishUser = (user: CollabUser) =>
     get().awareness.setLocalStateField('user', {
@@ -265,7 +339,11 @@ export function collab(options: CollabOptions): CollabPlugin {
       const { awareness } = get();
       if (options.user) publishUser(options.user);
       editor.root.classList.add('nova-collab');
-      const reportUsers = () => options.onUsers?.(participants(awareness));
+      const reportUsers = () => {
+        const list = participants(awareness);
+        report({ participants: list });
+        options.onUsers?.(list);
+      };
       awareness.on('change', reportUsers);
       reportUsers();
       return () => {
@@ -274,6 +352,7 @@ export function collab(options: CollabOptions): CollabPlugin {
         awareness.setLocalState(null);
         connection?.destroy();
         connection = null;
+        report({ status: 'disconnected', synced: false, unsyncedChanges: 0, participants: [] });
       };
     },
   });
@@ -291,6 +370,13 @@ export function collab(options: CollabOptions): CollabPlugin {
         return current(message);
       };
       return serverVersions(request, options.field ?? 'prosemirror');
+    },
+    state: () => state,
+    subscribe: (listener: (state: CollabState) => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
   });
 }

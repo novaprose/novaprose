@@ -118,6 +118,55 @@ function MyEditor() {
 - More: block type lists, links, colors, a menu over the selection —
   [Your own toolbar](https://novaprose.com/guides/headless/).
 
+## Collaboration: who is here and whether it's saved
+
+With [`@novaprose/collab`](https://novaprose.com/guides/collaboration/), `useCollabState` follows the
+connection and the people in the document. The component re-renders when they change; cursor moves
+don't count.
+
+```tsx
+import { collab } from '@novaprose/collab';
+import { useCollabState, useEditor } from '@novaprose/react';
+import { useMemo } from 'react';
+
+function SharedEditor({ token, name }: { token: string; name: string }) {
+  const sync = useMemo(
+    () => collab({ url: 'wss://sync.example.com', document: 'post-42', token, user: { name } }),
+    [token, name],
+  );
+  const { ref } = useEditor({ plugins: [sync] }, [sync]);
+  const state = useCollabState(sync);
+  const saved =
+    state?.status === 'connected'
+      ? state.unsyncedChanges > 0
+        ? 'Saving…'
+        : 'All changes saved'
+      : state?.status === 'connecting'
+        ? 'Connecting…'
+        : 'Offline: your changes will be sent when the connection is back';
+  return (
+    <>
+      <p>{saved}</p>
+      <ul aria-label="In the document">
+        {state?.participants.map((p) => (
+          <li key={p.clientId} style={{ color: p.color }}>
+            {p.name}
+            {p.self ? ' (you)' : ''}
+          </li>
+        ))}
+      </ul>
+      <div ref={ref} />
+    </>
+  );
+}
+```
+
+- `status`: `'connecting'`, `'connected'` or `'disconnected'`; `synced`: the document is in sync with
+  the server; `unsyncedChanges`: local changes the server hasn't confirmed yet (0 means saved);
+  `participants`: `{ clientId, name, color, self }`, your own client first.
+- Any object with `state()` and `subscribe(listener)` works: the hook doesn't depend on the collab
+  package.
+
 ## Node views: draw a node with a component
 
 ```tsx

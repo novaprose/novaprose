@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Editor } from '@novaprose/core';
-import { shallowEqual, useCommand, useEditor, useEditorState } from '../src';
+import { shallowEqual, useCollabState, useCommand, useEditor, useEditorState } from '../src';
 
 afterEach(cleanup);
 
@@ -121,5 +121,50 @@ describe('useEditorState / useCommand', () => {
     expect(shallowEqual({ a: 1 }, { a: 2 })).toBe(false);
     expect(shallowEqual([1, 2], [1, 2])).toBe(true);
     expect(shallowEqual({ a: 1 }, [1])).toBe(false);
+  });
+});
+
+/** A source like the collab plugin: state() and subscribe(). */
+function fakeSource<S>(initial: S) {
+  let state = initial;
+  const listeners = new Set<(state: S) => void>();
+  return {
+    listeners,
+    state: () => state,
+    subscribe(listener: (state: S) => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    set(next: S) {
+      state = next;
+      listeners.forEach((listener) => listener(next));
+    },
+  };
+}
+
+describe('useCollabState', () => {
+  it('renders the state, re-renders when it changes and stops listening on unmount', () => {
+    const source = fakeSource({ status: 'connecting', participants: [] as string[] });
+    function Status() {
+      const state = useCollabState(source);
+      return (
+        <p>
+          {state?.status}:{state?.participants.length}
+        </p>
+      );
+    }
+    const { container, unmount } = render(<Status />);
+    expect(container.textContent).toBe('connecting:0');
+    act(() => source.set({ status: 'connected', participants: ['Anna'] }));
+    expect(container.textContent).toBe('connected:1');
+    unmount();
+    expect(source.listeners.size).toBe(0);
+  });
+
+  it('undefined without a source', () => {
+    function Status() {
+      return <p>{String(useCollabState(null))}</p>;
+    }
+    expect(render(<Status />).container.textContent).toBe('undefined');
   });
 });

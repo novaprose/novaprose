@@ -8,6 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 declare global {
   interface Window {
     editors: Record<'anna' | 'boris', { getHTML(): string }>;
+    unsynced: Record<'anna' | 'boris', number[]>;
   }
 }
 
@@ -24,6 +25,26 @@ const doc = (page: Page, id: 'anna' | 'boris') =>
   page.evaluate((key) => window.editors[key].getHTML(), id);
 
 const newRoom = () => `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+test('each editor shows who is in the room and whether its changes reached the server', async ({
+  page,
+}) => {
+  await open(page, newRoom());
+  await expect(page.locator('#anna-people')).toHaveText('Anna (you), Boris');
+  await expect(page.locator('#boris-people')).toHaveText('Boris (you), Anna');
+  await expect(page.locator('#anna-saved')).toHaveText('saved');
+  const before = await page.evaluate(() => window.unsynced.anna.length);
+  await editorOf(page, 'anna').click();
+  await page.keyboard.type('Hello');
+  // The server confirms the changes: the count went up while sending and is back to zero.
+  await expect(page.locator('#anna-saved')).toHaveText('saved');
+  await expect
+    .poll(() => page.evaluate((from) => window.unsynced.anna.slice(from), before))
+    .toContain(0);
+  const seen = await page.evaluate((from) => window.unsynced.anna.slice(from), before);
+  expect(Math.max(...seen)).toBeGreaterThan(0);
+  expect(seen.at(-1)).toBe(0);
+});
 
 test("one participant's text shows up for the other", async ({ page }) => {
   await open(page, newRoom());

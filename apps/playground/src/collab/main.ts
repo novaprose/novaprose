@@ -17,6 +17,9 @@ const status = document.getElementById('status')!;
 const synced = document.getElementById('synced')!;
 let syncedCount = 0;
 
+/** Every unconfirmed-changes count each editor went through (e2e checks "saving" came and went). */
+const unsynced: Record<string, number[]> = {};
+
 function mount(id: string, name: string): Editor {
   const sync = collab({
     url,
@@ -24,6 +27,15 @@ function mount(id: string, name: string): Editor {
     user: { name },
     onStatus: (value) => (status.textContent = value),
     onSynced: () => (synced.textContent = String(++syncedCount)),
+  });
+  // The plugin's state for the page: whether this editor's changes are saved, and who is in the room.
+  const saved = document.getElementById(`${id}-saved`)!;
+  const people = document.getElementById(`${id}-people`)!;
+  unsynced[id] = [];
+  sync.subscribe(({ status, unsyncedChanges, participants }) => {
+    unsynced[id]!.push(unsyncedChanges);
+    saved.textContent = status !== 'connected' ? status : unsyncedChanges > 0 ? 'saving' : 'saved';
+    people.textContent = participants.map((p) => p.name + (p.self ? ' (you)' : '')).join(', ');
   });
   return createEditor({
     element: document.getElementById(id)!,
@@ -41,4 +53,4 @@ function mount(id: string, name: string): Editor {
 }
 
 const editors = { anna: mount('anna', 'Anna'), boris: mount('boris', 'Boris') };
-Object.assign(window, { editors });
+Object.assign(window, { editors, unsynced });

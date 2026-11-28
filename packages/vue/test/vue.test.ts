@@ -3,7 +3,14 @@ import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, ref, type Ref } from 'vue';
 import type { Editor } from '@novaprose/core';
-import { NovaProseEditor, shallowEqual, useCommand, useEditor, useEditorState } from '../src';
+import {
+  NovaProseEditor,
+  shallowEqual,
+  useCollabState,
+  useCommand,
+  useEditor,
+  useEditorState,
+} from '../src';
 
 const mounted: Array<{ unmount(): void }> = [];
 function track<T extends { unmount(): void }>(wrapper: T): T {
@@ -170,5 +177,53 @@ describe('composables', () => {
   it('shallowEqual', () => {
     expect(shallowEqual({ a: 1 }, { a: 1 })).toBe(true);
     expect(shallowEqual({ a: 1 }, { a: 2 })).toBe(false);
+  });
+});
+
+/** A source like the collab plugin: state() and subscribe(). */
+function fakeSource<S>(initial: S) {
+  let state = initial;
+  const listeners = new Set<(state: S) => void>();
+  return {
+    listeners,
+    state: () => state,
+    subscribe(listener: (state: S) => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+    set(next: S) {
+      state = next;
+      listeners.forEach((listener) => listener(next));
+    },
+  };
+}
+
+describe('useCollabState', () => {
+  it('follows the source, moves to a new one from a ref and stops on unmount', async () => {
+    const first = fakeSource({ status: 'connecting' });
+    const second = fakeSource({ status: 'connected' });
+    const current = ref<typeof first | null>(first);
+    const Status = defineComponent({
+      setup() {
+        const state = useCollabState(current);
+        return () => h('p', state.value?.status ?? 'none');
+      },
+    });
+    const wrapper = mount(Status);
+    expect(wrapper.text()).toBe('connecting');
+    first.set({ status: 'disconnected' });
+    await nextTick();
+    expect(wrapper.text()).toBe('disconnected');
+    current.value = second;
+    await nextTick();
+    expect(first.listeners.size).toBe(0);
+    expect(wrapper.text()).toBe('connected');
+    current.value = null;
+    await nextTick();
+    expect(wrapper.text()).toBe('none');
+    current.value = second;
+    await nextTick();
+    wrapper.unmount();
+    expect(second.listeners.size).toBe(0);
   });
 });

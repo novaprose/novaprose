@@ -40,6 +40,30 @@ sync.setUser({ name: 'Anna K.' }); // rename for everyone, no reconnect
 The document lives on the sync server: don't pass `content` to a collaborative editor. Save
 `editor.getHTML()` to your database whenever you need a copy.
 
+## Status in your interface
+
+`sync.state()` says how the connection is and who is here; `sync.subscribe(listener)` calls the
+listener after every change (cursor moves don't count) and returns a function that stops it.
+
+```ts
+const stop = sync.subscribe(({ status, unsyncedChanges, participants }) => {
+  badge.textContent =
+    status !== 'connected' ? 'Offline' : unsyncedChanges > 0 ? 'Saving…' : 'All changes saved';
+  people.textContent = participants.map((p) => p.name).join(', ');
+});
+```
+
+| Field             | Meaning                                                                 |
+| ----------------- | ----------------------------------------------------------------------- |
+| `status`          | `'connecting'`, `'connected'` or `'disconnected'`                       |
+| `synced`          | the document is in sync with the server since the last (re)connection   |
+| `unsyncedChanges` | local changes the server hasn't confirmed yet: 0 means everything saved |
+| `participants`    | `{ clientId, name, color, self }`, your own client first                |
+
+The React and Vue packages have `useCollabState(sync)`; Angular has `collabState(sync)` (a signal).
+With your own `ydoc` the plugin can't see your transport: `status` stays `'connected'` while the
+editor exists.
+
 ## Comments
 
 Keep [comment threads](https://novaprose.com/guides/comments/) in the shared document — they sync

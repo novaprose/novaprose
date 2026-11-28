@@ -9,6 +9,7 @@ export {
   type UseCommandResult,
 } from './composables';
 export { vueNodeView, nodeViewProps, NodeViewContent, useNodeView } from './nodeViews';
+export { useCollabState, type CollabStateSource } from './collabState';
 export type {
   Editor,
   EditorOptions,

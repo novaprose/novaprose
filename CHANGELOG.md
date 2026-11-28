@@ -4,6 +4,17 @@ All packages in this repository are versioned together. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/)
 (until 1.0, minor versions may contain breaking changes).
 
+## Unreleased
+
+### Collaboration
+
+- The `collab()` plugin has a state for your interface: `state()` returns the connection status,
+  whether the document is in sync, how many local changes the server hasn't confirmed yet and who is
+  in the document; `subscribe(listener)` calls the listener after every change (cursor moves don't
+  count). See [Show who is here](https://novaprose.com/guides/collaboration/#show-who-is-here-and-whether-its-saved).
+- `useCollabState(sync)` in `@novaprose/react` and `@novaprose/vue`, `collabState(sync)` (a signal)
+  in `@novaprose/angular`: "Saving…", "All changes saved" and the list of people in a few lines.
+
 ## 0.12.0 — 2026-11-28
 
 Files in the editor: the `drive` plugin uploads, organizes and inserts files and images, and is the
