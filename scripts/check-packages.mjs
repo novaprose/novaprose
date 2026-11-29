@@ -30,10 +30,13 @@ const run = (cmd, args) => {
 
 let failed = 0;
 
-// Styles of lazy parts (import css from './x.css?raw') are text inside the core code. There was a bug: the
-// bundler replaced them with an empty object and put stray .css files next to them, so plugins in the npm build had no styles.
-{
-  const dist = 'packages/core/dist';
+// Styles of lazy parts (import css from './x.css?raw') are text inside the code. There was a bug: the
+// bundler replaced them with an empty object and put stray .css files next to them, so plugins in the
+// npm build had no styles. The core's plugins and NovaProse Pro's (built the same way) are checked.
+for (const [name, dist, markers] of [
+  ['@novaprose/core', 'packages/core/dist', ['.nova-details', '.nova-math']],
+  ['@novaprose/pro', 'packages/pro/dist', ['--nova-page-margins', '.nova-pro-badge']],
+]) {
   const files = readdirSync(dist);
   const code = files
     .filter((f) => f.endsWith('.js'))
@@ -41,14 +44,14 @@ let failed = 0;
     .join('\n');
   const problems = [
     ...files.filter((f) => f.endsWith('.css')).map((f) => `stray style file ${dist}/${f}`),
-    ...['--nova-page-margins', '.nova-details', '.nova-math']
+    ...markers
       .filter((marker) => !code.includes(marker))
       .map((marker) => `plugin styles missing from the code (${marker})`),
   ];
   if (problems.length) {
     failed++;
-    console.log(`✗ plugin styles in @novaprose/core\n${problems.join('\n')}\n`);
-  } else console.log('✓ plugin styles in the @novaprose/core code');
+    console.log(`✗ plugin styles in ${name}\n${problems.join('\n')}\n`);
+  } else console.log(`✓ plugin styles in the ${name} code`);
 }
 
 // CommonJS: require('@novaprose/core') and require('@novaprose/core/plugin-kit') share one copy of the
