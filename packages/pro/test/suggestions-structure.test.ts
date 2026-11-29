@@ -368,6 +368,34 @@ describe('lists and quotes', () => {
     decide(e, 'accept');
     expect(e.getHTML()).toBe('<blockquote><p>Quote me</p></blockquote>');
   });
+
+  it('Enter in an empty paragraph inside a quote splits the quote: a break that rejecting joins again (regression)', async () => {
+    // Found by suggestions.property.test.ts: the quote's split went unrecorded, so rejecting left two quotes.
+    const original = '<blockquote><p>a</p></blockquote>';
+    const e = await mount(original);
+    for (const block of [0, 1, 1]) {
+      cursorIn(e, block, 0);
+      press(e, 'Enter');
+    }
+    // Two new paragraph breaks and the quote's own break.
+    expect(listSuggestions(e.view.state.doc).map((s) => s.kind)).toEqual([
+      'split',
+      'split',
+      'split',
+    ]);
+    decide(e, 'reject');
+    expect(e.getHTML()).toBe(original);
+    expect(listSuggestions(e.view.state.doc)).toEqual([]);
+    // Accepting gives what the same keys give outside suggesting mode.
+    for (const block of [0, 1, 1]) {
+      cursorIn(e, block, 0);
+      press(e, 'Enter');
+    }
+    decide(e, 'accept');
+    expect(e.getHTML()).toBe(
+      '<blockquote><p></p></blockquote><blockquote><p></p><p>a</p></blockquote>',
+    );
+  });
 });
 
 describe('nothing changes the document directly, and nobody’s name is borrowed', () => {

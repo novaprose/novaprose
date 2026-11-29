@@ -26,6 +26,8 @@ All packages in this repository are versioned together. The format follows
   script brought. Both scripts now share the core, the plugin kit and ProseMirror with plugin
   scripts, so a page has one editor core.
 - `<novaprose-editor>` takes `plugins="comments suggestions"` and `license-key` as attributes.
+- Suggesting mode: Enter in an empty paragraph inside a quote splits the quote, and that split is a
+  suggestion too. Rejecting used to leave the quote in two (found by the property-based tests).
 - The first load of the core is 14 KB smaller (153.8 KB with ProseMirror).
 - Printing takes its page from the plugins (`printPage` in the editor's services), so the core no
   longer depends on page layout. `@novaprose/collab` describes its version source itself

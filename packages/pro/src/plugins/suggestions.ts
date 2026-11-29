@@ -1168,6 +1168,22 @@ export function suggestTransaction(
                 },
           );
         }
+      } else if (openStart > 0 && openStart === openEnd && !hasInline(step.slice.content)) {
+        // A break between blocks, with no text (Enter in an empty paragraph of a quote splits the
+        // quote): the block after it is the second half, a new break that rejecting joins again.
+        // A half that already carries a suggestion (copied from the whole) can't take this one.
+        const $end = out.doc.resolve(at + step.slice.size);
+        const target = $end.depth > 0 ? $end.before() : -1;
+        const node = target >= 0 ? out.doc.nodeAt(target) : null;
+        if (!node || !carries(node) || node.attrs.suggestion) return refuse();
+        out.setNodeAttribute(target, 'suggestion', {
+          id: mark.attrs.id,
+          author: author.id,
+          name: author.name,
+          time,
+          change: 'split',
+          depth: openEnd,
+        });
       }
     }
 
