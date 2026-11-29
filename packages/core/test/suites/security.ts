@@ -21,6 +21,9 @@ import { htmlRules } from '../../src/html-rules';
 registerHtmlRules(htmlRules);
 
 const RUNS = Number(process.env.FC_RUNS) || 300;
+// A few milliseconds a run, more with Pro's plugins and on CI machines under the full suite's load:
+// far above vitest's default 5 s.
+const TIMEOUT = Math.max(20_000, RUNS * 60);
 
 // Every core plugin with its own schema nodes: the largest parsing surface (Pro adds its own).
 export const CORE_SCHEMA_PLUGINS = [
@@ -382,7 +385,7 @@ export function securityProperties(config: SecurityConfig): void {
 
   /* --------------------------------- properties -------------------------------- */
 
-  describe('HTML security and stability (property-based)', () => {
+  describe('HTML security and stability (property-based)', { timeout: TIMEOUT }, () => {
     it('the oracle catches what it should (self-check)', () => {
       expect(xssViolations('<p onclick="x">a</p>')).not.toEqual([]);
       expect(xssViolations('<a href="java\tscript:alert(1)">a</a>')).not.toEqual([]);
@@ -619,110 +622,114 @@ export function securityProperties(config: SecurityConfig): void {
     });
   });
 
-  describe("element and attribute rules don't open holes (property-based)", () => {
-    it('getHTML() is safe with "allow everything" rules', () => {
-      fc.assert(
-        fc.property(htmlDocument, (input) => {
-          ruled.setContent(input, { addToHistory: false });
-          expect(xssViolations(ruled.getHTML()), `input: ${input}`).toEqual([]);
-        }),
-        { numRuns: RUNS },
-      );
-    });
-
-    it('the HTML is stable with "allow everything" rules', () => {
-      fc.assert(
-        fc.property(htmlDocument, (input) => {
-          ruled.setContent(input, { addToHistory: false });
-          const first = ruled.getHTML();
-          ruled.setContent(first, { addToHistory: false });
-          expect(ruled.getHTML(), `input: ${input}`).toBe(first);
-        }),
-        { numRuns: RUNS },
-      );
-    });
-
-    it('the server HTML matches getHTML() with "allow everything" rules too', () => {
-      const warn = console.warn;
-      console.warn = () => {};
-      const renderer = createRenderer({ plugins: config.plugins, ...PERMISSIVE });
-      console.warn = warn;
-      fc.assert(
-        fc.property(htmlDocument, (input) => {
-          ruled.setContent(input, { addToHistory: false });
-          expect(renderer.html(ruled.getJSON()), `input: ${input}`).toBe(ruled.getHTML());
-        }),
-        { numRuns: RUNS },
-      );
-    });
-
-    it('HTML cleaned on a server with "allow everything" rules is safe and is what the editor keeps', async () => {
-      const warn = console.warn;
-      console.warn = () => {};
-      const server = createRenderer({
-        plugins: config.plugins,
-        ...PERMISSIVE,
-        document: new JSDOM('').window.document,
+  describe(
+    "element and attribute rules don't open holes (property-based)",
+    { timeout: TIMEOUT },
+    () => {
+      it('getHTML() is safe with "allow everything" rules', () => {
+        fc.assert(
+          fc.property(htmlDocument, (input) => {
+            ruled.setContent(input, { addToHistory: false });
+            expect(xssViolations(ruled.getHTML()), `input: ${input}`).toEqual([]);
+          }),
+          { numRuns: RUNS },
+        );
       });
-      console.warn = warn;
-      await fc.assert(
-        fc.asyncProperty(htmlDocument, async (input) => {
-          const clean = await server.sanitize(input);
-          expect(xssViolations(clean), `input: ${input}`).toEqual([]);
-          ruled.setContent(input, { addToHistory: false });
-          expect(clean, `input: ${input}`).toBe(ruled.getHTML());
-        }),
-        { numRuns: RUNS },
-      );
-    });
 
-    it('JSON with foreign tags and attributes in rule nodes gives no XSS', () => {
-      const anyValue = fc.oneof(attrValue, fc.integer(), fc.constant(null), fc.constant({}));
-      const htmlAttrs = fc.oneof(
-        fc.dictionary(fc.constantFrom(...ATTRS, 'srcdoc', 'is', 'ONCLICK', 'a b', ''), anyValue, {
-          maxKeys: 4,
-        }),
-        anyValue,
-      );
-      const tag = fc.constantFrom('div', 'section', 'script', 'iframe', 'img', 'abbr', 7, null);
-      // href is a required attribute of a link: without it the whole JSON is rejected and the test would check less.
-      const attrs = fc.record({ tag, htmlAttrs, href: attrValue });
-      const text = fc.record({
-        type: fc.constant('text'),
-        text: fc.string({ minLength: 1, maxLength: 4 }),
-        marks: fc.array(fc.record({ type: fc.constantFrom('html_inline', 'link'), attrs }), {
-          maxLength: 2,
-        }),
+      it('the HTML is stable with "allow everything" rules', () => {
+        fc.assert(
+          fc.property(htmlDocument, (input) => {
+            ruled.setContent(input, { addToHistory: false });
+            const first = ruled.getHTML();
+            ruled.setContent(first, { addToHistory: false });
+            expect(ruled.getHTML(), `input: ${input}`).toBe(first);
+          }),
+          { numRuns: RUNS },
+        );
       });
-      const atom = fc.record({ type: fc.constant('html_inline_atom'), attrs });
-      const textblock = fc.record({
-        type: fc.constantFrom('html_textblock', 'paragraph', 'heading'),
-        attrs,
-        content: fc.array(fc.oneof(text, atom), { maxLength: 3 }),
+
+      it('the server HTML matches getHTML() with "allow everything" rules too', () => {
+        const warn = console.warn;
+        console.warn = () => {};
+        const renderer = createRenderer({ plugins: config.plugins, ...PERMISSIVE });
+        console.warn = warn;
+        fc.assert(
+          fc.property(htmlDocument, (input) => {
+            ruled.setContent(input, { addToHistory: false });
+            expect(renderer.html(ruled.getJSON()), `input: ${input}`).toBe(ruled.getHTML());
+          }),
+          { numRuns: RUNS },
+        );
       });
-      const container = fc.record({
-        type: fc.constant('html_block'),
-        attrs,
-        content: fc.array(textblock, { minLength: 1, maxLength: 2 }),
+
+      it('HTML cleaned on a server with "allow everything" rules is safe and is what the editor keeps', async () => {
+        const warn = console.warn;
+        console.warn = () => {};
+        const server = createRenderer({
+          plugins: config.plugins,
+          ...PERMISSIVE,
+          document: new JSDOM('').window.document,
+        });
+        console.warn = warn;
+        await fc.assert(
+          fc.asyncProperty(htmlDocument, async (input) => {
+            const clean = await server.sanitize(input);
+            expect(xssViolations(clean), `input: ${input}`).toEqual([]);
+            ruled.setContent(input, { addToHistory: false });
+            expect(clean, `input: ${input}`).toBe(ruled.getHTML());
+          }),
+          { numRuns: RUNS },
+        );
       });
-      let accepted = 0;
-      fc.assert(
-        fc.property(
-          fc.array(fc.oneof(textblock, container), { minLength: 1, maxLength: 3 }),
-          (content) => {
-            const json = { type: 'doc', content };
-            try {
-              ruled.setContent(json as never, { addToHistory: false });
-            } catch {
-              return;
-            }
-            accepted++;
-            expect(xssViolations(ruled.getHTML()), `input: ${JSON.stringify(json)}`).toEqual([]);
-          },
-        ),
-        { numRuns: RUNS },
-      );
-      expect(accepted / RUNS).toBeGreaterThan(0.8);
-    });
-  });
+
+      it('JSON with foreign tags and attributes in rule nodes gives no XSS', () => {
+        const anyValue = fc.oneof(attrValue, fc.integer(), fc.constant(null), fc.constant({}));
+        const htmlAttrs = fc.oneof(
+          fc.dictionary(fc.constantFrom(...ATTRS, 'srcdoc', 'is', 'ONCLICK', 'a b', ''), anyValue, {
+            maxKeys: 4,
+          }),
+          anyValue,
+        );
+        const tag = fc.constantFrom('div', 'section', 'script', 'iframe', 'img', 'abbr', 7, null);
+        // href is a required attribute of a link: without it the whole JSON is rejected and the test would check less.
+        const attrs = fc.record({ tag, htmlAttrs, href: attrValue });
+        const text = fc.record({
+          type: fc.constant('text'),
+          text: fc.string({ minLength: 1, maxLength: 4 }),
+          marks: fc.array(fc.record({ type: fc.constantFrom('html_inline', 'link'), attrs }), {
+            maxLength: 2,
+          }),
+        });
+        const atom = fc.record({ type: fc.constant('html_inline_atom'), attrs });
+        const textblock = fc.record({
+          type: fc.constantFrom('html_textblock', 'paragraph', 'heading'),
+          attrs,
+          content: fc.array(fc.oneof(text, atom), { maxLength: 3 }),
+        });
+        const container = fc.record({
+          type: fc.constant('html_block'),
+          attrs,
+          content: fc.array(textblock, { minLength: 1, maxLength: 2 }),
+        });
+        let accepted = 0;
+        fc.assert(
+          fc.property(
+            fc.array(fc.oneof(textblock, container), { minLength: 1, maxLength: 3 }),
+            (content) => {
+              const json = { type: 'doc', content };
+              try {
+                ruled.setContent(json as never, { addToHistory: false });
+              } catch {
+                return;
+              }
+              accepted++;
+              expect(xssViolations(ruled.getHTML()), `input: ${JSON.stringify(json)}`).toEqual([]);
+            },
+          ),
+          { numRuns: RUNS },
+        );
+        expect(accepted / RUNS).toBeGreaterThan(0.8);
+      });
+    },
+  );
 }

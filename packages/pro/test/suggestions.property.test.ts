@@ -15,8 +15,9 @@ import { insertTable, tableCommands } from '../../core/src/table';
 
 // About 18 ms a run (an editor edit and its decision): the nightly deep run gets at most 5000.
 const RUNS = Math.min(Number(process.env.FC_RUNS) || 120, 5000);
-// Each run is a few milliseconds; deep runs (thousands) need far more than the default 5 s.
-const TIMEOUT = Math.max(5000, RUNS * 40);
+// Each run is a few milliseconds, more on CI machines under the full suite's load; deep runs
+// (thousands) need far more than the default 5 s.
+const TIMEOUT = Math.max(20_000, RUNS * 40);
 
 let editor: Editor;
 beforeAll(async () => {

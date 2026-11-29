@@ -307,7 +307,7 @@ describe('fullpagehtml: nothing dangerous is kept', () => {
       }),
       { numRuns: RUNS },
     );
-  });
+  }, 20_000);
 
   it('a page attribute of any shape never breaks the editor or the renderer', async () => {
     const e = await mount('<p></p>');
