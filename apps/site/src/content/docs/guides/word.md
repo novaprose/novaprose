@@ -3,6 +3,11 @@ title: Word documents
 description: Open .docx files in the editor and save documents as .docx — in the browser or on your server, without a conversion service.
 ---
 
+:::note[NovaProse Pro]
+Word import and export, and `@novaprose/pro/docx`, are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 The editor opens and saves Word documents (`.docx`) by itself: no conversion service, no upload
 of the document anywhere. The same code runs on your server.
 
@@ -37,7 +42,7 @@ go into the exported file as a Word header and footer, with page numbers as Word
 ## From code
 
 ```ts
-import { exportDocx, importDocx } from '@novaprose/core/docx';
+import { exportDocx, importDocx } from '@novaprose/pro/docx';
 
 const bytes = await exportDocx(editor); // Uint8Array of the .docx file
 await importDocx(editor, file); // a File from <input type="file">, a Blob or bytes
@@ -51,7 +56,7 @@ only when used.
 Export works from the saved JSON, import returns HTML — both without a DOM, in Node 18+:
 
 ```ts
-import { exportDocx, fromDocx } from '@novaprose/core/docx';
+import { exportDocx, fromDocx } from '@novaprose/pro/docx';
 
 const docx = await exportDocx(savedJson, {
   plugins: ['mentions'], // the editor's options that shape the document

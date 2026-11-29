@@ -3,6 +3,11 @@ title: Comments
 description: Let people discuss parts of a document — threads, replies, resolve — stored in your backend or synced in real time.
 ---
 
+:::note[NovaProse Pro]
+Comments are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 The `comments` plugin adds Google Docs–style discussions to the editor:
 
 - select text and press **Add comment** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd>,
@@ -20,6 +25,7 @@ so `getHTML()` stays small and clean. The threads themselves are data you store 
 
 ```ts
 import { createEditor } from '@novaprose/core';
+import '@novaprose/pro';
 
 const post = await api.getPost(42); // { html, comments }
 

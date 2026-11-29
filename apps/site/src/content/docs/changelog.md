@@ -31,6 +31,10 @@ All packages in this repository are versioned together. The format follows
   script brought. Both scripts now share the core, the plugin kit and ProseMirror with plugin
   scripts, so a page has one editor core.
 - `<novaprose-editor>` takes `plugins="comments suggestions"` and `license-key` as attributes.
+- The compatibility layer maps `suggestededits` to `suggestions` and takes a NovaProse key in
+  `license_key` (`'gpl'` and TinyMCE's own keys are still ignored).
+- The documentation: [NovaProse Pro](https://novaprose.com/pro/) and
+  [Upgrading to 1.0](https://novaprose.com/project/upgrading-to-1/); the guides to Pro plugins say so.
 - Suggesting mode: Enter in an empty paragraph inside a quote splits the quote, and that split is a
   suggestion too. Rejecting used to leave the quote in two (found by the property-based tests).
 - The first load of the core is 14 KB smaller (153.8 KB with ProseMirror).

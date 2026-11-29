@@ -3,6 +3,11 @@ title: Pages and printing
 description: Edit on a sheet of the real paper size, see where each page ends, and print or save a PDF that matches.
 ---
 
+:::note[NovaProse Pro]
+Printing is free; page layout and PDF export (`pagelayout`, `exportpdf`) are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 For documents that end up on paper — contracts, invoices, print forms — the editor can show the
 text on a sheet of the real size with the real margins, mark where each page ends, and print with
 exactly the same sheet.
@@ -38,7 +43,7 @@ differently there, so page lines are not shown.
 ### Changing the sheet and counting pages
 
 ```ts
-import { pageLayout } from '@novaprose/core';
+import { pageLayout } from '@novaprose/pro';
 
 const pages = pageLayout(editor)!; // undefined without the pagelayout plugin
 pages.set({ size: 'A5', margins: { top: 10, bottom: 15 } }); // the rest is kept

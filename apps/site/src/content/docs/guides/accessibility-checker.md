@@ -3,6 +3,11 @@ title: Accessibility checker
 description: Find what keeps people from reading a document with a screen reader, a keyboard or weak eyesight, and fix it from a panel — in the editor or on your server.
 ---
 
+:::note[NovaProse Pro]
+The accessibility checker is part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 With the `a11ychecker` plugin, the **Check accessibility** button (`a11ycheck`) opens the
 **Accessibility** panel. It lists what in the document breaks the
 [WCAG 2.1](https://www.w3.org/TR/WCAG21/) guidelines — an image without alternative text, a skipped
@@ -63,7 +68,7 @@ an API.
 
 ```ts
 import { createRenderer } from '@novaprose/core';
-import { checkAccessibility } from '@novaprose/core/a11y';
+import { checkAccessibility } from '@novaprose/pro/a11y';
 
 const doc = createRenderer({ plugins: ['anchor'] }).doc(savedJson);
 const issues = checkAccessibility(doc, { level: 'aa' });

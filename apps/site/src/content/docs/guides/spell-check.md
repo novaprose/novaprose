@@ -3,6 +3,11 @@ title: Spell check
 description: Spelling and grammar checked as you type by your own service — LanguageTool or anything else — with corrections one click or one key away.
 ---
 
+:::note[NovaProse Pro]
+Spell checking is part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 With the `spellchecker` plugin, spelling and grammar are checked as you type. Problems are
 underlined — spelling in red, grammar in blue — and a click on one opens a bubble with
 corrections, **Ignore**, **Ignore all** and **Add to dictionary**.

@@ -3,6 +3,11 @@ title: Link checker
 description: Broken links found as you write, by a check on your own server, with a server example that keeps your network out of reach.
 ---
 
+:::note[NovaProse Pro]
+The link checker is part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 With the `linkchecker` plugin, the links in a document are checked as it changes. A link that seems
 broken gets a wavy red underline, and its bubble says **This link seems broken**, next to the
 usual buttons to edit or remove the link, with **Ignore** to stop marking it.

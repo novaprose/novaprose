@@ -3,6 +3,11 @@ title: Files
 description: A file manager in the editor — upload, sort into folders, find and insert images and documents, on a server you run.
 ---
 
+:::note[NovaProse Pro]
+Files (the `drive` plugin) are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 The `drive` plugin puts a file manager into the editor. People upload images and documents (with
 a button, or by dropping them on the window), sort them into folders, find them by name, rename or
 delete them, and insert them: an image as an image, anything else as a link with the file's name.
@@ -79,7 +84,7 @@ Serve the protocol from your backend (the drive server's README describes the fi
 give the plugin functions:
 
 ```ts
-import type { DriveAdapter } from '@novaprose/core';
+import type { DriveAdapter } from '@novaprose/pro';
 
 const adapter: DriveAdapter = {
   list: (path, query) => api.files.list(path, query), // { items: [{ name, path, kind, size, type, modified, url }] }

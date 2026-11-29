@@ -3,6 +3,11 @@ title: Version history
 description: Browse earlier versions of a document, see what changed and restore one — from the sync server or your own backend.
 ---
 
+:::note[NovaProse Pro]
+Version history is part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 The `revisionhistory` plugin (the TinyMCE name) adds a **Version history** button. It opens a view
 with every saved version — when, who edited, an optional name — and shows the selected version with
 the differences from the current text highlighted:

@@ -87,6 +87,13 @@ When you're ready, move to the native API below — it is smaller, typed and fra
 Built-in features don't need to be listed in `plugins`. Unknown plugin names are reported in the
 console and ignored.
 
+Premium plugins — `tinycomments`, `suggestededits`, `ai`, `exportword`, `importword`, `exportpdf`,
+`mergetags`, `template`, `inlinecss`, `a11ychecker`, `tinymcespellchecker`, `linkchecker` — map to
+the plugins of [NovaProse Pro](/pro/): import `@novaprose/pro` (or load its script) before
+`tinymce.init()`, and put your NovaProse key in `license_key` (a TinyMCE key or `'gpl'` there is
+ignored). Without Pro, the console names those plugins, and `npx @novaprose/tinymce-compat migrate`
+lists them under "Plugins in NovaProse Pro".
+
 ## API
 
 | TinyMCE                              | NovaProse                                                  |

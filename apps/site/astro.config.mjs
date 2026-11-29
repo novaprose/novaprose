@@ -3,6 +3,10 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 
 // The novaprose.com website: product pages with a live demo plus the documentation (Starlight). Static, no server.
+
+/** The sidebar badge of the guides to plugins of NovaProse Pro. */
+const PRO = /** @type {const} */ ({ text: 'Pro', variant: 'note' });
+
 export default defineConfig({
   site: 'https://novaprose.com',
   integrations: [
@@ -68,6 +72,7 @@ export default defineConfig({
         { label: 'Getting started', slug: 'getting-started' },
         { label: 'Live collaboration demo', slug: 'demo/collaboration' },
         { label: 'Migrate an existing editor', slug: 'migrate' },
+        { label: 'NovaProse Pro', slug: 'pro' },
         {
           label: 'Frameworks',
           items: [
@@ -84,7 +89,7 @@ export default defineConfig({
             { slug: 'guides/themes-and-icons' },
             { slug: 'guides/headless' },
             { slug: 'guides/images' },
-            { slug: 'guides/files' },
+            { slug: 'guides/files', badge: PRO },
             { slug: 'guides/embeds' },
             { slug: 'guides/tables' },
             { slug: 'guides/pasting-from-office' },
@@ -94,24 +99,24 @@ export default defineConfig({
             { slug: 'guides/html-source' },
             { slug: 'guides/full-page' },
             { slug: 'guides/math' },
-            { slug: 'guides/pages-and-printing' },
-            { slug: 'guides/word' },
+            { slug: 'guides/pages-and-printing', badge: PRO },
+            { slug: 'guides/word', badge: PRO },
             { slug: 'guides/content-restrictions' },
             { slug: 'guides/locked-content' },
             { slug: 'guides/block-ids' },
             { slug: 'guides/collaboration' },
-            { slug: 'guides/comments' },
+            { slug: 'guides/comments', badge: PRO },
             { slug: 'guides/mentions' },
-            { slug: 'guides/merge-tags' },
-            { slug: 'guides/version-history' },
-            { slug: 'guides/suggested-edits' },
-            { slug: 'guides/ai-assistant' },
-            { slug: 'guides/spell-check' },
+            { slug: 'guides/merge-tags', badge: PRO },
+            { slug: 'guides/version-history', badge: PRO },
+            { slug: 'guides/suggested-edits', badge: PRO },
+            { slug: 'guides/ai-assistant', badge: PRO },
+            { slug: 'guides/spell-check', badge: PRO },
             { slug: 'guides/autocorrect' },
             { slug: 'guides/typography' },
-            { slug: 'guides/accessibility-checker' },
-            { slug: 'guides/link-checker' },
-            { slug: 'guides/email' },
+            { slug: 'guides/accessibility-checker', badge: PRO },
+            { slug: 'guides/link-checker', badge: PRO },
+            { slug: 'guides/email', badge: PRO },
             { slug: 'guides/custom-buttons-and-plugins' },
             { slug: 'guides/node-views' },
             { slug: 'guides/shadow-dom' },
@@ -132,6 +137,7 @@ export default defineConfig({
           label: 'Project',
           items: [
             { slug: 'project/versioning' },
+            { slug: 'project/upgrading-to-1' },
             { slug: 'project/testing' },
             { slug: 'project/accessibility' },
             { slug: 'project/accessibility-report' },

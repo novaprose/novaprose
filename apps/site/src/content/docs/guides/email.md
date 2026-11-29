@@ -3,6 +3,11 @@ title: Email
 description: Turn the editor's content into email HTML that looks the same in Gmail, Outlook and Apple Mail — styles inline, markup email clients understand, a preview and a size check.
 ---
 
+:::note[NovaProse Pro]
+The email plugin and `@novaprose/pro/email` are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 Email clients ignore much of what a web page relies on: Gmail and Outlook drop or ignore style
 sheets, and Outlook draws with Word's engine. `@novaprose/core/email` turns the editor's content into
 HTML they show the way the editor does:
@@ -45,7 +50,7 @@ page.
 ## In your code
 
 ```ts
-import { emailHTML } from '@novaprose/core/email';
+import { emailHTML } from '@novaprose/pro/email';
 
 const html = await emailHTML(editor, {
   document: { title: 'Product news', preheader: 'What’s new this month' },
@@ -63,7 +68,7 @@ unsafe addresses, SVG images, and CSS that runs code.
 
 ```ts
 import { createRenderer } from '@novaprose/core';
-import { toEmailHTML } from '@novaprose/core/email';
+import { toEmailHTML } from '@novaprose/pro/email';
 import { JSDOM } from 'jsdom';
 
 globalThis.DOMParser = new JSDOM('').window.DOMParser;

@@ -100,4 +100,5 @@ Default toolbar: see [Toolbar and menus](/guides/toolbar-and-menus/#toolbar).
 | -------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `plugins`            | `(NovaPlugin \| string \| () => Promise)[]` | plugin objects, built-in names or lazy loaders ([Plugins](/guides/custom-buttons-and-plugins/)) |
 | `pluginOptions`      | `Record<string, unknown>`                   | per-plugin settings, keyed by plugin name (for example `codesample: { languages, grammars }`)   |
+| `licenseKey`         | `string`                                    | the license key of [NovaProse Pro](/pro/); not needed on development addresses                  |
 | `prosemirrorPlugins` | `Plugin[]`                                  | raw ProseMirror plugins for low-level extensions                                                |

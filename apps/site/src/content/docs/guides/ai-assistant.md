@@ -3,6 +3,11 @@ title: AI assistant
 description: Chat about the document, rewrite or fix text, edit the whole document and autocomplete as you type, with your own model — every change arrives as a suggested edit the author accepts or rejects.
 ---
 
+:::note[NovaProse Pro]
+The AI assistant is part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 With the `ai` plugin, the editor gets an AI assistant that works with the model of your choice
 through your server. It appears in three places:
 

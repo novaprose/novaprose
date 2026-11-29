@@ -3,6 +3,11 @@ title: Suggested edits
 description: Let people propose changes that the author accepts or rejects — like suggesting mode in Google Docs.
 ---
 
+:::note[NovaProse Pro]
+Suggested edits are part of [NovaProse Pro](/pro/): `import '@novaprose/pro'` before the editor is
+created, and set `licenseKey`. Development addresses need no key.
+:::
+
 With the `suggestions` plugin, edits can be made as **suggestions** instead of direct changes:
 
 - typed text is marked as inserted, deleted text stays in place and is struck through;
@@ -89,7 +94,7 @@ Suggestions are part of the content, so they are saved with your HTML and sync i
 Before publishing, resolve them, or render the final text without changing the document:
 
 ```ts
-import { listSuggestions, resolveSuggestions, suggestionsResult } from '@novaprose/core';
+import { listSuggestions, resolveSuggestions, suggestionsResult } from '@novaprose/pro';
 
 listSuggestions(editor.view.state.doc); // [{ id, kind, author, time, text, from, to, node? }]
 editor.view.dispatch(resolveSuggestions(editor.view.state, 'accept')); // accept all
