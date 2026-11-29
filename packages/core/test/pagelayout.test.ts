@@ -140,7 +140,7 @@ describe('the print document', () => {
   });
 
   it('without page mode: 20 mm margins, the sheet size as in the browser', () => {
-    expect(printCss(undefined)).toContain('@page { margin: 20mm; }');
-    expect(printCss(undefined)).toContain('orphans: 1; widows: 1;');
+    expect(printCss()).toContain('@page { margin: 20mm; }');
+    expect(printCss()).toContain('orphans: 1; widows: 1;');
   });
 });

@@ -61,10 +61,15 @@ test.describe('on a computer', () => {
 
   test('a page break starts a new page', async ({ page }) => {
     await expect.poll(async () => (await state(page)).pages).toBeGreaterThanOrEqual(3);
-    const s = await state(page);
-    // The border is at the heading after the break (its top margin is kept after the break).
-    const expected = s.pagebreakNext - s.marginTop;
-    expect(s.breaks.some((b) => Math.abs(b.top - expected) < 2)).toBe(true);
+    // The border is at the heading after the break (its top margin is kept after the break). Polled:
+    // pages are counted again when web fonts finish loading and lines change height.
+    await expect
+      .poll(async () => {
+        const s = await state(page);
+        const expected = s.pagebreakNext - s.marginTop;
+        return s.breaks.some((b) => Math.abs(b.top - expected) < 2);
+      })
+      .toBe(true);
   });
 
   test('changing the sheet and margins recounts the pages', async ({ page }) => {

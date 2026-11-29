@@ -4,8 +4,9 @@ import { exportDocx } from '../src/docx';
 import { unzip } from '../src/docx/zip';
 import { pdfFilename, type PdfRequest } from '../src/plugins/exportpdf';
 import { fillBand, resolveBand, resolvePageLayout } from '../src/plugins/pagelayout';
+import { marginBoxContent, pagePrintCss } from '../src/plugins/pagelayout-print';
 import type * as Printing from '../src/ui/print';
-import { marginBoxContent, print, printCss, printDocumentHtml } from '../src/ui/print';
+import { print, printCss, printDocumentHtml } from '../src/ui/print';
 
 /**
  * Headers, footers and page numbers of page mode: the settings, printing through CSS page margin boxes,
@@ -80,11 +81,13 @@ describe('printing', () => {
 
   it('the @page rule carries the header and footer; with a title page the first page has none', () => {
     const css = printCss(
-      resolvePageLayout({
-        header: { left: 'ACME', right: 'Contract 42' },
-        footer: 'Page {page} of {pages}',
-        differentFirstPage: true,
-      }),
+      pagePrintCss(
+        resolvePageLayout({
+          header: { left: 'ACME', right: 'Contract 42' },
+          footer: 'Page {page} of {pages}',
+          differentFirstPage: true,
+        }),
+      ),
     );
     expect(css).toContain('@top-left { content: "ACME";');
     expect(css).toContain('@top-right { content: "Contract 42";');
@@ -92,8 +95,8 @@ describe('printing', () => {
     expect(css).not.toMatch(/@top-center \{ content: "/);
     expect(css).toMatch(/@page :first \{[^]*@top-left \{ content: none; \}/);
 
-    expect(printCss(resolvePageLayout({}))).not.toMatch(/@(top|bottom)-/);
-    expect(printCss(undefined)).toContain('@page { margin: 20mm; }');
+    expect(printCss(pagePrintCss(resolvePageLayout({})))).not.toMatch(/@(top|bottom)-/);
+    expect(printCss()).toContain('@page { margin: 20mm; }');
   });
 
   it('the print document as one HTML page for a PDF server: <base>, the text and the @page rule', async () => {

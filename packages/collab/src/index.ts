@@ -17,7 +17,12 @@ import {
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { yCommentStore } from './comments';
-import { serverVersions, type ServerRequest, type VersionSource } from './versions';
+import {
+  serverVersions,
+  type ServerRequest,
+  type VersionInfo,
+  type VersionSource,
+} from './versions';
 
 /**
  * Real-time collaborative editing for NovaProse (Yjs, CRDT):
@@ -382,4 +387,4 @@ export function collab(options: CollabOptions): CollabPlugin {
 }
 
 export { Y, Awareness, yCommentStore, serverVersions };
-export type { VersionSource, ServerRequest };
+export type { VersionInfo, VersionSource, ServerRequest };

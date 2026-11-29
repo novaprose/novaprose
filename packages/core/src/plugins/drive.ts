@@ -760,6 +760,7 @@ export default definePlugin({
           }
         : {}),
     });
-    return () => provideServices(editor, undefined);
+    // Only its own offers: another plugin's (pagelayout's page for printing) stay.
+    return () => provideServices(editor, { filePicker: undefined, uploadImage: undefined });
   },
 });

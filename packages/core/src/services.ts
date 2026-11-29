@@ -9,11 +9,20 @@ import type { FilePicker } from './ui/file-picker';
 export interface EditorServices {
   uploadImage?: UploadImageHandler;
   filePicker?: FilePicker;
+  /**
+   * The page rules of a printed copy and of PDF files (`@page`: the sheet, margins, headers and
+   * footers), read when printing starts: the pagelayout plugin offers its page. Without it, the
+   * browser's sheet with 20 mm margins.
+   */
+  printPage?: () => string;
 }
 
 const provided = new WeakMap<Editor, EditorServices>();
 
-/** A plugin's offer (replacing its earlier one); `undefined` withdraws it. */
+/**
+ * A plugin's offer, merged with the other plugins' offers: a key replaces the earlier offer of the
+ * same service, a key set to `undefined` withdraws it. `undefined` alone withdraws every offer.
+ */
 export function provideServices(editor: Editor, services: EditorServices | undefined): void {
   if (services) provided.set(editor, { ...provided.get(editor), ...services });
   else provided.delete(editor);
@@ -27,4 +36,14 @@ export function uploadImageOf(editor: Editor): UploadImageHandler | undefined {
 /** filePicker from the options, or the one a plugin offers. */
 export function filePickerOf(editor: Editor): FilePicker | undefined {
   return editor.options.filePicker ?? provided.get(editor)?.filePicker;
+}
+
+/** The page rules a plugin offers for printing (pagelayout); undefined when none does. */
+export function printPageOf(editor: Editor): string | undefined {
+  try {
+    return provided.get(editor)?.printPage?.() || undefined;
+  } catch (error) {
+    console.error('[nova] print: the page rules failed', error);
+    return undefined;
+  }
 }

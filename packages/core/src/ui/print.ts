@@ -1,6 +1,6 @@
 import type { Editor } from '../editor';
 import { FLAT_MARK_SELECTOR } from '../mark-views';
-import { pageLayout, type PageBandParts, type PageLayout } from '../plugins/pagelayout';
+import { printPageOf } from '../services';
 import { h } from './dom';
 
 /**
@@ -42,55 +42,16 @@ function styleSources(editor: Editor): StyleSource[] {
   return [...sheets(document, !!shadow), ...(shadow ? sheets(shadow, false) : [])];
 }
 
+/** The page rule when no plugin offers one (pagelayout does): the browser's sheet, 20 mm margins. */
+const DEFAULT_PAGE = '@page { margin: 20mm; }';
+
 /**
- * Text as a CSS string. Quotes, backslashes and angle brackets become escapes, so the text can't end the
- * string or the <style> it sits in (the print document also goes to a server as HTML for PDF files).
+ * Printing on top of the page styles: only the content, no editor frame. `page` is the @page rules
+ * (the sheet, margins, headers and footers) a plugin offers; without it, 20 mm margins.
  */
-function cssString(text: string): string {
-  const escaped = text
-    .replace(/[\\"<>]/g, (ch) => `\\${ch.charCodeAt(0).toString(16)} `)
-    .replace(/[\n\r\f]/g, ' ');
-  return `"${escaped}"`;
-}
-
-/** A header or footer part → the CSS `content` value: text in quotes, {page} and {pages} as page counters. */
-export function marginBoxContent(template: string): string {
-  const parts = template.split(/(\{pages?\})/).filter((part) => part !== '');
-  const tokens = parts.map((part) =>
-    part === '{page}' ? 'counter(page)' : part === '{pages}' ? 'counter(pages)' : cssString(part),
-  );
-  return tokens.join(' ') || '""';
-}
-
-const SIDES = ['left', 'center', 'right'] as const;
-/** Header and footer text: small, grey, in the system font, as in the editor's page view. */
-const BAND_STYLE = "font: 9pt/1.3 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #444;";
-
-/** CSS page margin boxes (@top-left … @bottom-right) for the header and footer. */
-function marginBoxes(band: PageBandParts | null, edge: 'top' | 'bottom'): string {
-  if (!band) return '';
-  return SIDES.filter((side) => band[side])
-    .map((side) => `@${edge}-${side} { content: ${marginBoxContent(band[side])}; ${BAND_STYLE} }`)
-    .join(' ');
-}
-
-/** Printing on top of the page styles: only the content, the sheet from page mode, no editor frame. */
-export function printCss(layout: PageLayout | undefined): string {
-  const page = layout
-    ? `size: ${layout.width}mm ${layout.height}mm; margin: ${layout.margins.top}mm ${layout.margins.right}mm ${layout.margins.bottom}mm ${layout.margins.left}mm;`
-    : 'margin: 20mm;';
-  // Headers and footers: CSS margin boxes, printed by Chromium (Chrome, Edge) and by headless Chrome into PDF files.
-  const bands = layout
-    ? `${marginBoxes(layout.header, 'top')} ${marginBoxes(layout.footer, 'bottom')}`.trim()
-    : '';
-  const titlePage =
-    bands && layout?.differentFirstPage
-      ? `@page :first { ${(['top', 'bottom'] as const)
-          .flatMap((edge) => SIDES.map((side) => `@${edge}-${side} { content: none; }`))
-          .join(' ')} }`
-      : '';
+export function printCss(page?: string): string {
   return `
-@page { ${page}${bands ? ` ${bands}` : ''} }${titlePage ? `\n${titlePage}` : ''}
+${page?.trim() || DEFAULT_PAGE}
 html, body { margin: 0 !important; padding: 0 !important; background: #fff !important;
   height: auto !important; overflow: visible !important; }
 body > .nova-print { display: block !important; }
@@ -159,7 +120,7 @@ export function buildPrintDocument(editor: Editor, doc: Document): void {
     }
   }
   const style = doc.createElement('style');
-  style.textContent = printCss(pageLayout(editor)?.layout);
+  style.textContent = printCss(printPageOf(editor));
   doc.head.append(style);
   // Paper is light even with a dark system theme.
   doc.documentElement.setAttribute('data-theme', 'light');

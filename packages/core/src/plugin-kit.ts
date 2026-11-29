@@ -13,6 +13,7 @@
  * import { h, icon, pickLabels } from '@novaprose/core/plugin-kit';
  * ```
  */
+import type { Editor } from './editor';
 
 // Building the interface: elements without innerHTML, icons, focus and events in a shadow root.
 export {
@@ -40,6 +41,22 @@ export type { PluginLabels } from './i18n';
 export { provideServices } from './services';
 export { setAltTextSuggester } from './image';
 export { findMentionUsers } from './plugins/mentions';
+
+/** Printing the editor's content: see `loadPrinting`. */
+export interface Printing {
+  /** Opens the browser's print dialog with the content (the sheet of page mode included). */
+  print(editor: Editor): Promise<void>;
+  /**
+   * The same print document as one HTML string, for a server that makes PDF files from it (headless
+   * Chrome); the sheet, margins, header and footer are in its @page rules.
+   */
+  printDocumentHtml(editor: Editor, title?: string): string;
+}
+
+/** Printing, a lazy part that loads on the first call (the exportpdf plugin uses it). */
+export function loadPrinting(): Promise<Printing> {
+  return import('./ui/print');
+}
 
 // The document: attributes plugins add to nodes, the HTML writer, parsing content, markers.
 export type { NodeAttribute } from './schema';

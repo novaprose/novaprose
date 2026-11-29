@@ -1,6 +1,8 @@
 import type { Editor } from '../editor';
 import { definePlugin } from '../plugins';
+import { provideServices } from '../services';
 import css from './pagelayout.css?raw';
+import { pagePrintCss } from './pagelayout-print';
 
 /**
  * The pagelayout plugin: page layout. The text sits on a sheet of the exact size with margins, as
@@ -224,9 +226,14 @@ export default definePlugin({
     editor.ui.addStyles('nova-pagelayout', css);
     editor.root.classList.add('nova-pages');
     applyLayout(editor, layout);
+    // Printing and PDF files use the same sheet, header and footer (read when printing starts).
+    provideServices(editor, {
+      printPage: () => pagePrintCss(states.get(editor)?.layout ?? layout),
+    });
     return () => {
       states.delete(editor);
       editor.root.classList.remove('nova-pages');
+      provideServices(editor, { printPage: undefined });
     };
   },
   load: () => import('./pagelayout-ui'),
