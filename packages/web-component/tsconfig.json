@@ -5,7 +5,8 @@
     "rootDir": "..",
     "paths": {
       "@novaprose/core": ["../core/src/index.ts"],
-      "@novaprose/core/i18n/*": ["../core/src/i18n/packs/*"]
+      "@novaprose/core/i18n/*": ["../core/src/i18n/packs/*"],
+      "@novaprose/core/plugin-kit": ["../core/src/plugin-kit.ts"]
     }
   },
   "include": ["src", "test", "../core/src/raw-css.d.ts"]

@@ -36,6 +36,8 @@ const BUDGET = {
   // tags, page layout), the catalog and the license check; the rest is lazy (15.5 KB on 29 November
   // 2026, when they moved out of the core: its first load went from 167.9 to 153.8 KB).
   proFirstLoad: 20,
+  // Its CDN main file: the same, without the core (it uses the page's NovaProse script).
+  proCdn: 20,
 };
 
 async function measureEntry(entry, names, external = []) {
@@ -138,6 +140,12 @@ const rows = [
     chunksSize('packages/tinymce-compat/dist/tinymce-chunks'),
     null,
   ],
+  [
+    '@novaprose/pro: CDN, main file (next to a NovaProse script)',
+    fileSize('packages/pro/dist/novaprose-pro.global.js'),
+    BUDGET.proCdn,
+  ],
+  ['@novaprose/pro: CDN, lazy parts', chunksSize('packages/pro/dist/novaprose-pro-chunks'), null],
 ];
 
 let failed = 0;

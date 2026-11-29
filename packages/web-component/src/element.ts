@@ -178,6 +178,16 @@ export function getNovaProseEditorClass(): new () => NovaProseEditorElement {
       if (language !== null) fromAttributes.language = language;
       const mode = attr('mode');
       if (mode !== null) fromAttributes.mode = mode as EditorOptions['mode'];
+      // Plugins by name, separated by spaces or commas (NovaProse Pro's too, with its script loaded),
+      // added to those of init; and the license key of NovaProse Pro.
+      const plugins = attr('plugins');
+      if (plugins !== null) {
+        const names = plugins.split(/[\s,]+/).filter(Boolean);
+        const own = this.#init.plugins ?? [];
+        fromAttributes.plugins = [...own, ...names.filter((name) => !own.includes(name))];
+      }
+      const licenseKey = attr('license-key');
+      if (licenseKey !== null) fromAttributes.licenseKey = licenseKey;
 
       const editor = createEditor({
         ...this.#init,

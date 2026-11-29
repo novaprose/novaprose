@@ -13,8 +13,15 @@
  * A part's file name is a hash of its content: an old cached part never meets a new main file.
  *
  *   node ../../scripts/build-cdn.mjs --entry src/cdn.ts --out dist/novaprose.global.js \
- *     --global NovaProse --css ../core/src/style.css
+ *     --global NovaProse --css ../core/src/style.css --expose-api true
  *   (run from the package folder; paths are relative to it)
+ *
+ * The plugin API of a page: a main file built with `--expose-api true` (the web component's, the
+ * TinyMCE drop-in) also puts the core, the plugin kit and ProseMirror into globalThis.__novaprose_api,
+ * by package name. A plugin script built with `--use-api true` (NovaProse Pro) reads those modules
+ * from there instead of bundling its own copies: one core on the page, the one its plugins register
+ * into. Such a script loads after the main one. `--license` names the license in the banner,
+ * `--release-define NAME` defines NAME as the build's day (YYYY-MM-DD).
  */
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
@@ -39,6 +46,75 @@ const chunkDir = `${bundle}-chunks`;
 const registry = `__novaprose_${bundle.replace(/\W/g, '_')}`;
 const licensesFile = `${bundle}.licenses.txt`;
 const { version } = JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
+const license = args.license ?? 'MIT';
+const exposeApi = args['expose-api'] === 'true';
+const useApi = args['use-api'] === 'true';
+
+/** What a page's main script shares with plugin scripts (see the top of this file). */
+const API = [
+  '@novaprose/core',
+  '@novaprose/core/plugin-kit',
+  'prosemirror-model',
+  'prosemirror-state',
+  'prosemirror-view',
+  'prosemirror-transform',
+  'prosemirror-keymap',
+  'prosemirror-history',
+  'prosemirror-commands',
+  'prosemirror-schema-list',
+];
+const API_GLOBAL = '__novaprose_api';
+// The names hold only letters, @, / and -: nothing to escape in a regular expression.
+const API_RE = new RegExp(`^(${API.join('|')})$`);
+// ProseMirror for the API is resolved where the core resolves it (the core's sources or build use
+// the same packages/core/node_modules), so the modules on the page are the very ones the core uses.
+const coreDir = path.join(root, 'packages/core/src');
+/** The main file's wrapper module (stdin): the one that exposes the API. */
+const WRAPPER = 'cdn-entry.js';
+
+/**
+ * --expose-api: ProseMirror is resolved from the core's folder: the main script's own package may
+ * not depend on it directly.
+ */
+const apiFromCore = {
+  name: 'nova-api-from-core',
+  setup(b) {
+    b.onResolve({ filter: /^prosemirror-/ }, (a) =>
+      path.basename(a.importer) === WRAPPER && !a.pluginData?.skip
+        ? b.resolve(a.path, { resolveDir: coreDir, kind: a.kind, pluginData: { skip: true } })
+        : undefined,
+    );
+  },
+};
+
+/** --use-api: the core, the kit and ProseMirror come from the page's main script. */
+const fromApi = {
+  name: 'nova-api',
+  setup(b) {
+    b.onResolve({ filter: API_RE }, (a) => ({ path: a.path, namespace: 'nova-api' }));
+    b.onLoad({ filter: /.*/, namespace: 'nova-api' }, (a) => ({
+      contents: `var api = globalThis[${JSON.stringify(API_GLOBAL)}];
+if (!api || !api[${JSON.stringify(a.path)}])
+  throw new Error('[nova] ' + ${JSON.stringify(path.basename(outFile))} + ' needs a NovaProse script loaded before it (novaprose.global.js or the TinyMCE drop-in)');
+var m = api[${JSON.stringify(a.path)}];
+Object.defineProperty(exports, '__esModule', { value: true });
+for (var k in m) (function (k) { Object.defineProperty(exports, k, { enumerable: true, get: function () { return m[k]; } }); })(k);`,
+      loader: 'js',
+    }));
+  },
+};
+const apiPlugins = useApi ? [fromApi] : [];
+
+/** --expose-api: the main file puts the API modules into the page's API, by package name. */
+function apiWrapper() {
+  const imports = API.map((spec, i) => `import * as a${i} from ${JSON.stringify(spec)};`);
+  const sets = API.map((spec, i) => `api[${JSON.stringify(spec)}] = a${i};`);
+  return [
+    ...imports,
+    `var api = (globalThis[${JSON.stringify(API_GLOBAL)}] = { version: ${JSON.stringify(version)} });`,
+    ...sets,
+  ].join('\n');
+}
 
 // A placeholder for a part's address, long enough: after the build the real address replaces it,
 // padded with spaces to the same length, so source maps (positions in the line) stay correct.
@@ -62,6 +138,9 @@ const common = {
   metafile: true,
   sourcemap: 'external',
   loader: { '.css': 'empty' },
+  define: args['release-define']
+    ? { [args['release-define']]: JSON.stringify(new Date().toISOString().slice(0, 10)) }
+    : {},
 };
 
 /** A module's key is its path from the repository root (the same for the main file and the parts). */
@@ -113,7 +192,7 @@ const first = await build({
   outfile: outFile,
   format: 'iife',
   globalName,
-  plugins: [rawCss, splitDynamic],
+  plugins: [...apiPlugins, rawCss, splitDynamic],
 });
 const mainModules = new Set(Object.keys(first.metafile.inputs));
 
@@ -169,13 +248,14 @@ async function buildParts() {
       entryPoints: { [id]: abs },
       outdir: path.join(outDir, chunkDir),
       format: 'esm',
-      plugins: [rawCss, splitDynamic, fromRegistry],
+      plugins: [...apiPlugins, rawCss, splitDynamic, fromRegistry],
     });
     const text = js(result).text;
     const deps = [...text.matchAll(PLACEHOLDER_RE)].map((m) => m[2]);
     chunks.set(id, { text, map: map(result).text, deps });
     for (const key of Object.keys(result.metafile.inputs)) {
-      if (key.startsWith('nova-shared:')) continue;
+      // Registry and API stubs only read a global: copies of them share no state.
+      if (key.startsWith('nova-shared:') || key.startsWith('nova-api:')) continue;
       chunkModules.set(key, [...(chunkModules.get(key) ?? []), id]);
     }
   }
@@ -222,22 +302,36 @@ const wrapper = `export * from ${JSON.stringify(entry.replaceAll('\\', '/'))};
 ${exposed.map((key, i) => `import * as m${i} from ${JSON.stringify(path.join(root, key).replaceAll('\\', '/'))};`).join('\n')}
 var r = (globalThis[${JSON.stringify(registry)}] = {});
 ${exposed.map((key, i) => `r[${JSON.stringify(key)}] = m${i};`).join('\n')}
+${exposeApi ? apiWrapper() : ''}
 `;
 const main = await build({
   ...common,
-  stdin: { contents: wrapper, resolveDir: pkgDir, sourcefile: 'cdn-entry.js', loader: 'js' },
+  stdin: { contents: wrapper, resolveDir: pkgDir, sourcefile: WRAPPER, loader: 'js' },
   outfile: outFile,
   format: 'iife',
   globalName,
-  plugins: [rawCss, splitDynamic],
+  plugins: [...apiPlugins, ...(exposeApi ? [apiFromCore] : []), rawCss, splitDynamic],
   // The parts' address comes from the script's own address (document.currentScript), not the page.
   banner: {
     js:
-      `/*! NovaProse ${version} | MIT | third-party licenses: ${licensesFile} */\n` +
+      `/*! NovaProse ${version} | ${license} | third-party licenses: ${licensesFile} */\n` +
       'var __novaChunkBase=typeof document!=="undefined"&&(document.currentScript&&document.currentScript.src||document.baseURI)||"";' +
       'function __novaChunk(p){return new URL(p,__novaChunkBase).href}',
   },
 });
+// One copy of the core: its sources and its build in the same file would be two editors' worth of
+// state (a plugin's strings, services and plugins registered into the copy the editor doesn't read).
+// A package's tsconfig maps every core entry it imports to the sources, or none.
+const coreCopies = new Set(
+  Object.keys(main.metafile.inputs)
+    .map((key) => key.match(/^packages\/core\/(src|dist)\//)?.[1])
+    .filter(Boolean),
+);
+if (coreCopies.size > 1)
+  throw new Error(
+    `[build-cdn] ${path.basename(outFile)} holds the core twice (its sources and its build): map every @novaprose/core entry the package imports in its tsconfig paths`,
+  );
+
 const mainText = js(main).text.replace(PLACEHOLDER_RE, (match, _quote, id) =>
   padTo(`__novaChunk(${JSON.stringify(`${chunkDir}/${names.get(id)}`)})`, match.length),
 );
@@ -287,7 +381,7 @@ const icons = readFileSync(path.join(root, 'packages/core/THIRD_PARTY_NOTICES.md
 writeFileSync(
   path.join(outDir, licensesFile),
   [
-    `NovaProse ${version} (MIT) — third-party software in ${path.basename(outFile)} and ${chunkDir}/.`,
+    `NovaProse ${version} (${license}) — third-party software in ${path.basename(outFile)} and ${chunkDir}/.`,
     ...packages.flatMap(({ title, text }) => [rule, title, '', text]),
     rule,
     icons,

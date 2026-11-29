@@ -45,6 +45,22 @@ describe('<novaprose-editor>', () => {
     expect(el.innerHTML).toContain('Write…');
   });
 
+  it('plugins by name and the license key from attributes, added to those of init', async () => {
+    const el = document.createElement('novaprose-editor');
+    el.init = { plugins: ['anchor'] };
+    el.setAttribute('plugins', 'charmap, anchor  nonbreaking');
+    el.setAttribute('license-key', 'NP1.key');
+    document.body.append(el);
+    const editor = el.editor!;
+    await editor.ready;
+    expect(['anchor', 'charmap', 'nonbreaking'].filter((name) => editor.hasPlugin(name))).toEqual([
+      'anchor',
+      'charmap',
+      'nonbreaking',
+    ]);
+    expect(editor.options.licenseKey).toBe('NP1.key');
+  });
+
   it('a value set before connecting is applied on connect', () => {
     const el = document.createElement('novaprose-editor');
     el.value = '<p>in advance</p>';

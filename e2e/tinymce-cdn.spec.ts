@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /**
@@ -156,5 +157,124 @@ test('CDN: the global NovaProse from an inserted script; tables and plugins from
   await page.locator('[role="dialog"] button[type="submit"]').click();
   expect(await result).toEqual({ a: 'ok' });
   expect(requested.some((f) => /^novaprose-chunks\/form-dialog-\w+\.js$/.test(f))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('CDN: NovaProse Pro after the web component — its plugins by name, its parts, "Unlicensed" on a site without a key', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync('packages/web-component/dist/novaprose.global.js') ||
+      !existsSync('packages/pro/dist/novaprose-pro.global.js'),
+    'needs a build: pnpm --filter "@novaprose/web-component..." --filter "@novaprose/pro" build',
+  );
+  const requested = await serveCdn(page, 'packages/web-component/dist/');
+  // Routes registered later win: Pro's files come from its own build, under /pro/.
+  await page.route('https://cdn.example.com/pro/**', (route) => {
+    const file = new URL(route.request().url()).pathname.slice('/pro/'.length);
+    requested.push(`pro/${file}`);
+    const path = `packages/pro/dist/${file}`;
+    if (!existsSync(path)) return route.fulfill({ status: 404, body: 'not found' });
+    route.fulfill({
+      body: readFileSync(path),
+      contentType: 'text/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  // Both scripts before the element: it is created with Pro's plugins already registered.
+  await site(
+    page,
+    `<!doctype html><html><head>
+<link rel="stylesheet" href="https://cdn.example.com/novaprose.css">
+<script src="https://cdn.example.com/novaprose.global.js"></script>
+<script src="https://cdn.example.com/pro/novaprose-pro.global.js"></script>
+</head><body>
+<novaprose-editor plugins="comments revisionhistory" toolbar="bold addcomment showcomments"><p>Hello world</p></novaprose-editor>
+</body></html>`,
+  );
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const warnings: string[] = [];
+  page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()));
+  await page.goto('https://site.example.com/');
+  await expect(page.locator('.nova-prosemirror')).toContainText('Hello world');
+  // Comments (a Pro plugin with marks) work: the button is there, the global has Pro's functions.
+  await expect(page.locator('[data-control="addcomment"]').first()).toBeAttached();
+  expect(
+    await page.evaluate(() => {
+      const pro = (window as unknown as { NovaProsePro: Record<string, unknown> }).NovaProsePro;
+      return ['getComments', 'listSuggestions', 'pageLayout', 'checkLicense'].every(
+        (name) => typeof pro[name] === 'function',
+      );
+    }),
+  ).toBe(true);
+  // A lazy Pro plugin came from Pro's own parts.
+  await expect
+    .poll(() =>
+      requested.some((f) => /^pro\/novaprose-pro-chunks\/revisionhistory-\w+\.js$/.test(f)),
+    )
+    .toBe(true);
+  // site.example.com is not a development address and there is no key: the link and the reason.
+  const badge = page.locator('.nova-pro-badge');
+  await expect(badge).toHaveText('Unlicensed NovaProse Pro');
+  await expect(badge).toHaveAttribute('href', 'https://novaprose.com/pricing/');
+  expect(warnings.join('\n')).toContain('NovaProse Pro: no license key');
+  // The link is readable and named in both themes (axe: contrast, link name).
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    const result = await new AxeBuilder({ page })
+      .include('.nova-pro-badge')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+    expect(
+      result.violations.map((v) => `${v.id}: ${v.help}`),
+      `the Unlicensed link, ${theme} theme`,
+    ).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('CDN: NovaProse Pro after the TinyMCE drop-in — tinycomments works, no warning about Pro', async ({
+  page,
+}) => {
+  test.skip(
+    !existsSync('packages/tinymce-compat/dist/tinymce.global.js') ||
+      !existsSync('packages/pro/dist/novaprose-pro.global.js'),
+    'needs a build: pnpm --filter "@novaprose/tinymce-compat..." --filter "@novaprose/pro" build',
+  );
+  await serveCdn(page, 'packages/tinymce-compat/dist/');
+  await page.route('https://cdn.example.com/pro/**', (route) => {
+    const path = `packages/pro/dist/${new URL(route.request().url()).pathname.slice('/pro/'.length)}`;
+    if (!existsSync(path)) return route.fulfill({ status: 404, body: 'not found' });
+    route.fulfill({
+      body: readFileSync(path),
+      contentType: 'text/javascript',
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  await site(
+    page,
+    `<!doctype html><html><head>
+<script src="https://cdn.example.com/tinymce.global.js" referrerpolicy="origin"></script>
+<script src="https://cdn.example.com/pro/novaprose-pro.global.js"></script>
+<script>
+  tinymce.init({
+    selector: 'textarea',
+    plugins: 'tinycomments',
+    toolbar: 'bold addcomment showcomments',
+    tinycomments_author: 'ann',
+    setup: (editor) => { editor.on('init', () => { document.body.dataset.ready = '1'; }); },
+  });
+</script></head><body><textarea><p>Hello</p></textarea></body></html>`,
+  );
+  const warnings: string[] = [];
+  page.on('console', (m) => m.type() === 'warning' && warnings.push(m.text()));
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('https://site.example.com/');
+  await expect(page.locator('body')).toHaveAttribute('data-ready', '1');
+  await expect(page.locator('[data-control="addcomment"]').first()).toBeAttached();
+  expect(warnings.join('\n')).not.toContain('plugins of NovaProse Pro');
+  await expect(page.locator('.nova-pro-badge')).toHaveText('Unlicensed NovaProse Pro');
   expect(errors).toEqual([]);
 });

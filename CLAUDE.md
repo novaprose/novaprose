@@ -198,8 +198,13 @@ Conventional Commits.
   reviews them. The CDN builds embed no language: cdn.ts registers ALL packs as loaders
   (`registerLanguage(code, () => import(…))`; a new pack goes there too, a test checks it); the element and
   tinymce.init wait for `loadLanguage` themselves; before `NovaProse.createEditor`, `await loadLanguage`. CDN
-  builds are a main file + lazy parts next to it (scripts/build-cdn.mjs): web component 148.2 KB of 180,
-  compatibility 159.8 KB of 190 (November 2026; both limits moved with the core's).
+  builds are a main file + lazy parts next to it (scripts/build-cdn.mjs): web component 160.5 KB of 180,
+  compatibility 176.7 KB of 190 (29 November 2026; both limits moved with the core's). Both main files
+  (`--expose-api true`) put the core, the plugin kit and ProseMirror into `globalThis.__novaprose_api`;
+  Pro's CDN file (`novaprose-pro.global.js`, `--use-api true`, 16.8 KB of 20) loads after one of them
+  and reads those modules from there: one core on the page. A package's tsconfig must map every core
+  entry its CDN build imports to the sources (build-cdn fails when the core's sources and build meet in
+  one file: two copies of the core's state).
 - **Optional functionality is a plugin** in `src/plugins/` (`definePlugin`, lazy registration in
   `src/plugins/index.ts`). The core holds only what an editor can't be an editor without.
 - **New buttons go through `editor.ui.registry`** (like a plugin); names follow the public TinyMCE documentation.

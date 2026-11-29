@@ -26,6 +26,11 @@ All packages in this repository are versioned together. The format follows
 - A Pro plugin listed without `@novaprose/pro` gets a clear error that says where it comes from; the
   compatibility layer warns the same way, and `npx @novaprose/tinymce-compat migrate` lists such
   plugins under "Plugins in NovaProse Pro".
+- For pages without a build step: `novaprose-pro.global.js` (with its lazy parts next to it), loaded
+  after `novaprose.global.js` or the TinyMCE drop-in, registers Pro's plugins into the core that
+  script brought. Both scripts now share the core, the plugin kit and ProseMirror with plugin
+  scripts, so a page has one editor core.
+- `<novaprose-editor>` takes `plugins="comments suggestions"` and `license-key` as attributes.
 - The first load of the core is 14 KB smaller (153.8 KB with ProseMirror).
 - Printing takes its page from the plugins (`printPage` in the editor's services), so the core no
   longer depends on page layout. `@novaprose/collab` describes its version source itself

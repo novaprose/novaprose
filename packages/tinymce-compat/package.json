@@ -53,7 +53,7 @@
     "./dist/tinymce.global.js"
   ],
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node ../../scripts/build-cdn.mjs --entry src/cdn.ts --out dist/tinymce.global.js --css ../core/src/style.css",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup && node ../../scripts/build-cdn.mjs --entry src/cdn.ts --out dist/tinymce.global.js --css ../core/src/style.css --expose-api true",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

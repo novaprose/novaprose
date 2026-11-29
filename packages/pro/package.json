@@ -72,7 +72,7 @@
     "./src/register.ts"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node ../../scripts/build-cdn.mjs --entry src/cdn.ts --out dist/novaprose-pro.global.js --global NovaProsePro --use-api true --license \"NovaProse Pro license (LICENSE.md)\" --release-define __NOVA_PRO_RELEASE__",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {

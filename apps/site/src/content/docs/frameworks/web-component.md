@@ -66,8 +66,9 @@ import '@novaprose/web-component/define'; // registers <novaprose-editor>
 ## Configuration
 
 Attributes are read when the element connects: `toolbar`, `menubar`, `statusbar="false"`,
-`placeholder`, `maxlength`, `language`, `mode`. Pass any other core option through the `init` property
-**before** inserting the element:
+`placeholder`, `maxlength`, `language`, `mode`, `plugins` (names separated by spaces, added to those
+of `init`) and `license-key` (the license key of NovaProse Pro). Pass any other core option through
+the `init` property **before** inserting the element:
 
 ```ts
 const el = document.createElement('novaprose-editor');
