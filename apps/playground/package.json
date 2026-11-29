@@ -18,6 +18,7 @@
     "@novaprose/angular": "workspace:^",
     "@novaprose/collab": "workspace:^",
     "@novaprose/core": "workspace:*",
+    "@novaprose/pro": "workspace:*",
     "@novaprose/react": "workspace:^",
     "@novaprose/tinymce-compat": "workspace:^",
     "@novaprose/vue": "workspace:^",

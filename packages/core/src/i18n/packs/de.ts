@@ -735,6 +735,8 @@ const de: LanguagePack = {
   'suggestions.kindSplit': 'Neuer Absatz',
   'suggestions.kindJoin': 'Absätze zusammengeführt',
   'visualblocks.title': 'Blöcke anzeigen',
+  'pro.unlicensed': 'NovaProse Pro ohne Lizenz',
+  'pro.unlicensedTitle': 'Dieser Editor nutzt NovaProse Pro ohne Lizenzschlüssel für diese Adresse',
 };
 
 export default de;

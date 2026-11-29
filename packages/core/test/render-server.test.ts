@@ -37,18 +37,15 @@ describe('on the server, without a DOM', () => {
 
   it('plugins with nodes, by name, with their settings', () => {
     const renderer = createRenderer({
-      plugins: ['mentions', 'mergetags', 'math', 'accordion'],
+      plugins: ['mentions', 'math', 'accordion'],
       pluginOptions: { accordion: { serializedState: 'expanded' } },
     });
     const html = renderer.html(
       doc(
-        p(
-          { type: 'mention', attrs: { id: 'u1', name: 'Anna' } },
-          text(' '),
-          { type: 'mergetag', attrs: { key: 'client', label: 'Client' } },
-          text(' '),
-          { type: 'math_inline', attrs: { latex: 'x^2' } },
-        ),
+        p({ type: 'mention', attrs: { id: 'u1', name: 'Anna' } }, text(' '), {
+          type: 'math_inline',
+          attrs: { latex: 'x^2' },
+        }),
         {
           type: 'details',
           content: [{ type: 'details_summary', content: [text('More')] }, p(text('Body'))],
@@ -56,7 +53,6 @@ describe('on the server, without a DOM', () => {
       ),
     );
     expect(html).toContain('data-mention="u1"');
-    expect(html).toContain('data-mergetag="client"');
     expect(html).toContain('<span data-type="inline-math" data-latex="x^2">\\(x^2\\)</span>');
     expect(html).toContain('<details open=""><summary>More</summary><p>Body</p></details>');
     expect(renderer.text(doc(p(text('a')), p(text('b'))))).toBe('a\n\nb');

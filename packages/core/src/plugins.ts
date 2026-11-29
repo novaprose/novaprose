@@ -135,6 +135,36 @@ export function isPluginRegistered(name: string): boolean {
   return registry.has(name);
 }
 
+/** The plugins of NovaProse Pro: `@novaprose/pro` registers them (a clearer error without it). */
+const PRO_PLUGINS = new Set([
+  'a11ychecker',
+  'ai',
+  'comments',
+  'drive',
+  'email',
+  'exportpdf',
+  'exportword',
+  'importword',
+  'linkchecker',
+  'mergetags',
+  'pagelayout',
+  'revisionhistory',
+  'spellchecker',
+  'suggestions',
+  'template',
+]);
+
+/** Whether a plugin name belongs to NovaProse Pro (`@novaprose/pro` registers those plugins). */
+export function isProPlugin(name: string): boolean {
+  return PRO_PLUGINS.has(name);
+}
+
+function notRegistered(name: string): string {
+  return PRO_PLUGINS.has(name)
+    ? `Plugin "${name}" is part of NovaProse Pro: import '@novaprose/pro' before the editor is created (its script on a page without a build step)`
+    : `Plugin "${name}" is not registered`;
+}
+
 // ---------- resolving the config ----------
 
 export interface ResolvedPlugins {
@@ -157,7 +187,7 @@ export function resolveEntries(entries: PluginEntry[]): ResolvedPlugins {
   for (const entry of entries) {
     if (typeof entry === 'string') {
       const found = registry.get(entry);
-      if (!found) errors.push(`Plugin "${entry}" is not registered`);
+      if (!found) errors.push(notRegistered(entry));
       else if (isLoader(found)) loaders.push(found);
       else plugins.push(found);
     } else if (isLoader(entry)) {

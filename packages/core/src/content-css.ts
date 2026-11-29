@@ -8,7 +8,8 @@ const GLOBAL_AT_RULES =
 /** Grouping at-rules: the regular rules inside them are scoped too. */
 const GROUP_AT_RULES = /^@(media|supports|container|layer|document|scope)\b/i;
 
-interface Item {
+/** A top-level item of a style sheet: a rule or an at-rule, with or without a block. */
+export interface CssItem {
   /** The text before `{`, or the whole statement (`@import …;`). */
   prelude: string;
   /** The content of `{…}`; null for a statement without a block. */
@@ -16,8 +17,8 @@ interface Item {
 }
 
 /** Splits CSS into top-level items, minding strings, comments and nested brackets. */
-export function splitTopLevel(css: string): Item[] {
-  const items: Item[] = [];
+export function splitTopLevel(css: string): CssItem[] {
+  const items: CssItem[] = [];
   let i = 0;
   let start = 0;
   let depth = 0;

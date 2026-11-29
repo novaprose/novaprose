@@ -732,6 +732,8 @@ const fr: LanguagePack = {
   'suggestions.kindSplit': 'Nouveau paragraphe',
   'suggestions.kindJoin': 'Paragraphes fusionnés',
   'visualblocks.title': 'Afficher les blocs',
+  'pro.unlicensed': 'NovaProse Pro sans licence',
+  'pro.unlicensedTitle': 'Cet éditeur utilise NovaProse Pro sans clé de licence pour cette adresse',
 };
 
 export default fr;

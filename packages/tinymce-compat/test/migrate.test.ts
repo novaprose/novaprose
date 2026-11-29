@@ -297,11 +297,16 @@ describe('a whole project', () => {
     expect(result.copies).toEqual(['public/tinymce']);
     expect(result.unknownOptions).toEqual(['spellchecker_rpc_url']);
     expect(result.missingPlugins).toEqual(['nosuchplugin']);
+    // A premium plugin of TinyMCE is in NovaProse Pro: named, with what to add.
+    expect(result.proPlugins).toEqual(['tinycomments']);
     const report = formatReport(result, false);
     expect(report).toContain('a dry run');
     expect(report).toContain('will change  line 2: <script src="https://cdn.tiny.cloud/');
     expect(report).toContain(
-      'note     line 5: tinymce.init() — tinycomments is comments in NovaProse',
+      'by hand  line 5: tinymce.init() — plugins in NovaProse Pro: tinycomments (comments): add @novaprose/pro and your license key',
+    );
+    expect(report).toContain(
+      'Plugins in NovaProse Pro: tinycomments (add @novaprose/pro and your license key).',
     );
     expect(report).toContain(
       "by hand  line 4: tinymce.init() — options NovaProse doesn't have yet: spellchecker_rpc_url",

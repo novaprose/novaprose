@@ -3,6 +3,8 @@ import '@novaprose/collab/style.css';
 import '../playground.css';
 import { createEditor, type Editor } from '@novaprose/core';
 import { collab } from '@novaprose/collab';
+// Comments, suggestions and version history are NovaProse Pro plugins.
+import '@novaprose/pro';
 
 /**
  * The collaboration playground: two editors in one room.

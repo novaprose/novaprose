@@ -113,6 +113,15 @@ describe('plugins in the editor', () => {
     expect(spy.mock.calls[0]![0]).toContain('"no-such-plugin" is not registered');
   });
 
+  it('a NovaProse Pro plugin without @novaprose/pro: the error says where it comes from', () => {
+    const spy = silenceErrors();
+    const e = mount({ plugins: ['comments'] });
+    expect(e.getHTML()).toBe('<p>a</p>');
+    expect(spy.mock.calls[0]![0]).toContain(
+      `"comments" is part of NovaProse Pro: import '@novaprose/pro'`,
+    );
+  });
+
   it('a lazy plugin: its button appears in the toolbar after editor.ready', async () => {
     const lazy = () =>
       Promise.resolve({

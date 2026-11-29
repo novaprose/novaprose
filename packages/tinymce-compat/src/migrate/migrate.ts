@@ -42,6 +42,8 @@ export interface MigrateResult {
   /** Options and plugins NovaProse doesn't have, over all configurations. */
   unknownOptions: string[];
   missingPlugins: string[];
+  /** Plugins that are in NovaProse Pro (tinycomments, suggestededits…), over all configurations. */
+  proPlugins: string[];
 }
 
 const SKIP = new Set([
@@ -178,6 +180,7 @@ export async function migrate({
   const outputs = new Map<string, string>();
   const unknownOptions = new Set<string>();
   const missingPlugins = new Set<string>();
+  const proPlugins = new Set<string>();
   let stillNeedsTinymce = wrapperPackages.size > 0;
 
   for (const [file, text] of texts) {
@@ -222,6 +225,13 @@ export async function migrate({
       if (described.missing.length) {
         manual.push(`${at} — plugins NovaProse doesn't have: ${described.missing.join(', ')}`);
         described.missing.forEach((name) => missingPlugins.add(name));
+      }
+      if (described.pro.length) {
+        const names = described.pro.map((p) => (p.as === p.name ? p.name : `${p.name} (${p.as})`));
+        manual.push(
+          `${at} — plugins in NovaProse Pro: ${names.join(', ')}: add @novaprose/pro and your license key`,
+        );
+        described.pro.forEach((plugin) => proPlugins.add(plugin.name));
       }
       const renamed = described.available.filter((plugin) => plugin.as !== plugin.name);
       if (renamed.length) {
@@ -269,6 +279,7 @@ export async function migrate({
     copies: copies.map(rel),
     unknownOptions: [...unknownOptions].sort(),
     missingPlugins: [...missingPlugins].sort(),
+    proPlugins: [...proPlugins].sort(),
   };
 }
 
@@ -315,6 +326,11 @@ export function formatReport(result: MigrateResult, write: boolean): string {
   }
   if (result.missingPlugins.length) {
     lines.push(`Plugins NovaProse doesn't have: ${result.missingPlugins.join(', ')}.`);
+  }
+  if (result.proPlugins.length) {
+    lines.push(
+      `Plugins in NovaProse Pro: ${result.proPlugins.join(', ')} (add @novaprose/pro and your license key).`,
+    );
   }
   lines.push('');
   lines.push(

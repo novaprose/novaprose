@@ -720,6 +720,9 @@ const ru: LanguagePack = {
   'suggestions.kindSplit': 'Новый абзац',
   'suggestions.kindJoin': 'Абзацы объединены',
   'visualblocks.title': 'Показать блоки',
+  'pro.unlicensed': 'NovaProse Pro без лицензии',
+  'pro.unlicensedTitle':
+    'Этот редактор использует NovaProse Pro без ключа лицензии для этого адреса',
 };
 
 export default ru;

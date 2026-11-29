@@ -18,16 +18,10 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     markdown: 'src/markdown.ts',
-    // Word (.docx): export and import without third-party libraries, works on the server too.
-    docx: 'src/docx/index.ts',
     // Element and attribute rules (extendedValidElements…): ~3 KB, needed by few.
     'html-rules': 'src/html-rules.ts',
-    // The plugin kit: what plugins (the Pro ones too) need beyond the main entry.
+    // The plugin kit: what plugins (those of @novaprose/pro too) need beyond the main entry.
     'plugin-kit': 'src/plugin-kit.ts',
-    // Accessibility checks of a document (the a11ychecker plugin's rules): on a server too.
-    a11y: 'src/a11y.ts',
-    // Email HTML: content styles put inline, markup email clients understand (a browser or jsdom).
-    email: 'src/email.ts',
     // Upload adapters for cloud storage (S3, Google Cloud Storage, Azure, Cloudinary, Uploadcare).
     upload: 'src/upload.ts',
     // Icon packs (Tabler, Phosphor): only for editors that use them.

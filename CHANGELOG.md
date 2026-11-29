@@ -6,6 +6,26 @@ All packages in this repository are versioned together. The format follows
 
 ## Unreleased
 
+### NovaProse Pro
+
+- The paid plugins move from `@novaprose/core` to `@novaprose/pro`, which has its own commercial
+  license and comes out with 1.0: comments, suggestions, revisionhistory, exportword, importword,
+  exportpdf, pagelayout, ai, drive, mergetags, template, email, a11ychecker, spellchecker and
+  linkchecker, and the entries `@novaprose/core/docx`, `/email` and `/a11y` (now
+  `@novaprose/pro/docx`, `/email` and `/a11y`). Import `@novaprose/pro` before the editor is created:
+  it registers them by name. Their functions and types (`getComments`, `listSuggestions`,
+  `pageLayout`, `AiRequest`…) come from it too. Every 0.x version stays under the MIT license.
+- `licenseKey`: the editor's option for the Pro license key. It is checked in the browser, with no
+  network request; development addresses need none. Without a valid key everything works and the
+  editor shows a small "Unlicensed" link.
+- A Pro plugin listed without `@novaprose/pro` gets a clear error that says where it comes from; the
+  compatibility layer warns the same way, and `npx @novaprose/tinymce-compat migrate` lists such
+  plugins under "Plugins in NovaProse Pro".
+- The first load of the core is 14 KB smaller (153.8 KB with ProseMirror).
+- Printing takes its page from the plugins (`printPage` in the editor's services), so the core no
+  longer depends on page layout. `@novaprose/collab` describes its version source itself
+  (`VersionInfo`, `VersionSource`).
+
 ### Plugin kit
 
 - `@novaprose/core/plugin-kit`: what a plugin needs beyond the main entry to look and behave like

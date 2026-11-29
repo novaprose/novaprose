@@ -5,11 +5,13 @@ import tabler from '@novaprose/core/icons/tabler';
 import compact from '@novaprose/core/skins/compact.css?raw';
 import rounded from '@novaprose/core/skins/rounded.css?raw';
 import square from '@novaprose/core/skins/square.css?raw';
-import type { AiRequest } from '../../../packages/core/src/plugins/ai';
+// The paid plugins (comments, suggestions, AI, the checkers…): registered by name, no key on localhost.
+import '@novaprose/pro';
+import type { AiRequest } from '@novaprose/pro';
 import type {
   SpellCheckMatch,
   SpellCheckRequest,
-} from '../../../packages/core/src/plugins/spellchecker';
+} from '../../../packages/pro/src/plugins/spellchecker';
 import '@novaprose/core/style.css';
 import './playground.css';
 import ru from '@novaprose/core/i18n/ru';

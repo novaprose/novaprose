@@ -25,6 +25,36 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./docx": {
+      "import": {
+        "types": "./dist/docx.d.ts",
+        "default": "./dist/docx.js"
+      },
+      "require": {
+        "types": "./dist/docx.d.cts",
+        "default": "./dist/docx.cjs"
+      }
+    },
+    "./email": {
+      "import": {
+        "types": "./dist/email.d.ts",
+        "default": "./dist/email.js"
+      },
+      "require": {
+        "types": "./dist/email.d.cts",
+        "default": "./dist/email.cjs"
+      }
+    },
+    "./a11y": {
+      "import": {
+        "types": "./dist/a11y.d.ts",
+        "default": "./dist/a11y.js"
+      },
+      "require": {
+        "types": "./dist/a11y.d.cts",
+        "default": "./dist/a11y.cjs"
+      }
     }
   },
   "files": [
@@ -32,15 +62,34 @@
     "README.md",
     "LICENSE.md"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/index.cjs",
+    "./dist/docx.js",
+    "./dist/docx.cjs",
+    "./dist/chunk-*.js",
+    "./dist/chunk-*.cjs",
+    "./src/register.ts"
+  ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --sourcemap --external @novaprose/core",
+    "build": "tsup",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "peerDependencies": {
     "@novaprose/core": "workspace:^"
   },
+  "dependencies": {
+    "prosemirror-history": "^1.4.1",
+    "prosemirror-keymap": "^1.2.2",
+    "prosemirror-model": "^1.24.1",
+    "prosemirror-schema-list": "^1.5.0",
+    "prosemirror-state": "^1.4.3",
+    "prosemirror-transform": "^1.10.2",
+    "prosemirror-view": "^1.37.1"
+  },
   "devDependencies": {
-    "@novaprose/core": "workspace:^"
+    "@novaprose/core": "workspace:^",
+    "docx": "^9",
+    "prosemirror-tables": "^1.8.5"
   }
 }

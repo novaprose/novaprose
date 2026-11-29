@@ -1,8 +1,6 @@
 import { NodeSelection, TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEditor, createRenderer, type Editor, type MediaEmbedOptions } from '../src';
-import { exportDocx } from '../src/docx';
-import { unzip } from '../src/docx/zip';
 import { toMarkdown } from '../src/markdown';
 
 /** Link cards (mediaembed): a page's title, description, picture and site, from your service. */
@@ -94,18 +92,6 @@ describe('mediaembed: the card', () => {
     const view = e.view.dom.querySelector('.nova-card-view')!;
     expect(view.querySelector('a')).toBeNull();
     expect(view.textContent).toContain('A post');
-  });
-
-  it('in Word: a link to the page with its title', async () => {
-    const e = await mount(CARD);
-    const files = await unzip(await exportDocx(e));
-    const text = (name: string) => new TextDecoder().decode(files.get(name));
-    expect(text('word/document.xml')).toMatch(
-      /<w:hyperlink r:id="rId\d+">.*A post.*<\/w:hyperlink>/,
-    );
-    expect(text('word/_rels/document.xml.rels')).toContain(
-      'Target="https://example.com/post" TargetMode="External"',
-    );
   });
 });
 

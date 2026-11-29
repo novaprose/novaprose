@@ -1,13 +1,6 @@
 import type { AccordionOptions } from './plugins/accordion';
 import type { TableOfContentsOptions } from './plugins/tableofcontents';
-import type { PageLayoutOptions } from './plugins/pagelayout';
-import type { ExportPdfOptions } from './plugins/exportpdf';
-import type { ExportWordOptions } from './plugins/exportword';
-import type { ImportWordOptions } from './plugins/importword';
-import type { AiOptions } from './plugins/ai-core';
-import type { SpellCheckerOptions } from './plugins/spellchecker';
 import type { AutocorrectOptions } from './plugins/autocorrect';
-import type { LinkCheckerOptions } from './plugins/linkchecker';
 import type { PageEmbedOptions } from './plugins/pageembed';
 import type { AdvTableOptions } from './plugins/advtable-ui';
 import type { AdvCodeOptions } from './plugins/advcode';
@@ -17,22 +10,16 @@ import type { FullPageHtmlOptions } from './plugins/fullpagehtml';
 import type { NoneditableOptions } from './plugins/noneditable';
 import type { UniqueIdOptions } from './plugins/uniqueid';
 import type { TypographyOptions } from './plugins/typography';
-import type { A11yCheckerOptions } from './plugins/a11ychecker';
 import { languageTag, type ContentLanguage } from './language';
 import { stickyHeader } from './sticky-header';
 import type { ImageOptimizeOptions } from './image-optimize';
-import type { EmailOptions } from './email';
 import type { AutosaveOptions } from './plugins/autosave';
 import type { CodeSampleOptions } from './plugins/codesample';
 import { Formatter, type FormatSpec, type StyleFormat } from './formats';
 import { attachCss, loadCss, scopeCss } from './content-css';
 import type { FilePicker, FilePickType } from './ui/file-picker';
-import type { CommentsOptions } from './plugins/comments';
 import type { MentionsOptions } from './plugins/mentions';
-import type { MergeTagsOptions } from './plugins/mergetags';
 import type { QuickbarsOptions } from './plugins/quickbars';
-import type { RevisionHistoryOptions } from './plugins/revisionhistory';
-import type { DriveOptions } from './plugins/drive';
 import { dropCursor } from 'prosemirror-dropcursor';
 import { gapCursor } from 'prosemirror-gapcursor';
 import { history } from 'prosemirror-history';
@@ -136,30 +123,19 @@ export type EditorListener<E extends EditorEvent = EditorEvent> = (
 
 /**
  * Options of the built-in plugins (typed, so your code editor suggests them) and of any other plugin
- * by name. Types only: plugin modules are not pulled into the core.
+ * by name. Types only: plugin modules are not pulled into the core. `@novaprose/pro` adds the options
+ * of its plugins here (comments, suggestions, ai…), and a plugin of your own can do the same:
+ * `declare module '@novaprose/core' { interface PluginOptions { myplugin?: MyOptions } }`.
  */
 export interface PluginOptions {
-  comments?: CommentsOptions;
   mentions?: MentionsOptions;
-  mergetags?: MergeTagsOptions;
-  revisionhistory?: RevisionHistoryOptions;
-  /** Files and folders (Nova Drive): the server's url and token, or your own adapter. */
-  drive?: DriveOptions;
   autosave?: AutosaveOptions;
   quickbars?: QuickbarsOptions;
   codesample?: CodeSampleOptions;
   accordion?: AccordionOptions;
   tableofcontents?: TableOfContentsOptions;
-  pagelayout?: PageLayoutOptions;
-  exportword?: ExportWordOptions;
-  exportpdf?: ExportPdfOptions;
-  importword?: ImportWordOptions;
-  ai?: AiOptions;
-  spellchecker?: SpellCheckerOptions;
   autocorrect?: AutocorrectOptions;
   typography?: TypographyOptions;
-  a11ychecker?: A11yCheckerOptions;
-  linkchecker?: LinkCheckerOptions;
   pageembed?: PageEmbedOptions;
   advtable?: AdvTableOptions;
   advcode?: AdvCodeOptions;
@@ -168,8 +144,6 @@ export interface PluginOptions {
   fullpagehtml?: FullPageHtmlOptions;
   noneditable?: NoneditableOptions;
   uniqueid?: UniqueIdOptions;
-  /** The email plugin's options; emailHTML() from @novaprose/core/email uses them too. */
-  email?: EmailOptions;
   [plugin: string]: unknown;
 }
 
@@ -329,6 +303,12 @@ export interface EditorOptions extends PasteOptions, ContentRulesOptions {
   plugins?: PluginEntry[];
   /** Plugin options by name: { comments: {...}, mentions: {...} }. Built-in plugins are typed. */
   pluginOptions?: PluginOptions;
+  /**
+   * The license key of NovaProse Pro (`@novaprose/pro`: comments, suggested edits, version history,
+   * Word and PDF, page layout, the AI assistant and the other paid plugins). The core itself doesn't
+   * read it. On development addresses (localhost, `*.test`) Pro works without a key.
+   */
+  licenseKey?: string;
   /** Raw ProseMirror plugins (for low-level extensions). */
   prosemirrorPlugins?: Plugin[];
   /** Called before the toolbar is drawn — the place for editor.ui.registry.addButton(...). */

@@ -1,12 +1,7 @@
-import {
-  createEditor,
-  loadLanguage,
-  registerHtmlRules,
-  type AiRequest,
-  type TextPattern,
-} from '@novaprose/core';
+import { createEditor, loadLanguage, registerHtmlRules, type TextPattern } from '@novaprose/core';
 import { htmlRules } from '@novaprose/core/html-rules';
-import type { TinyAiHandler } from './ai';
+import { servicesOf } from '@novaprose/core/plugin-kit';
+import type { AiRequest, TinyAiHandler } from './ai';
 import { CompatEditor, iconPackFor } from './editor';
 import { activePlugins, mapOptions, type TinyConfig } from './options';
 
@@ -109,7 +104,7 @@ export function createTinymce(): TinyMCECompat {
     const existing = all.find((e) => e.targetElm === target && !e.removed);
     if (existing) return existing;
 
-    const { options, unknown, missingPlugins } = mapOptions(config);
+    const { options, unknown, missingPlugins, proPlugins } = mapOptions(config);
     // icons: 'name' draws the editor with that pack, the built-in buttons included; what it lacks stays.
     const pack = typeof config.icons === 'string' ? iconPacks.get(config.icons) : undefined;
     if (pack) options.icons = iconPackFor(pack);
@@ -123,6 +118,11 @@ export function createTinymce(): TinyMCECompat {
       .filter((name) => plugins.has(name));
     const missing = missingPlugins.filter((name) => !plugins.has(name));
     if (missing.length) warnOnce(`plugins not available: ${missing.join(', ')}`);
+    const pro = proPlugins.filter((name) => !plugins.has(name));
+    if (pro.length)
+      warnOnce(
+        `plugins of NovaProse Pro: ${pro.join(', ')} — import '@novaprose/pro' before tinymce.init() (or add its script to the page)`,
+      );
 
     const id = target.id || `mce_${++counter}`;
     if (!target.id) target.id = id;
@@ -317,8 +317,9 @@ export function createTinymce(): TinyMCECompat {
       // inlinecss: the content with its styles inline (for email), loaded when first asked for.
       compat.plugins.inlinecss.getContent = async () => {
         compat.fire('InlineCSS');
-        const { emailHTML } = await import('@novaprose/core/email');
-        return { html: await emailHTML(core, { document: false }) };
+        // The email plugin of NovaProse Pro offers the content with its styles inline.
+        const { emailHTML } = servicesOf(core);
+        return { html: emailHTML ? await emailHTML({ document: false }) : core.getHTML() };
       };
     }
     compat.initialized = true;

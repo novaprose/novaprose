@@ -1,6 +1,7 @@
 /**
  * Translator's tool. Collects every interface string, the core (i18n/en.ts) and all plugins
- * (export const LABELS in src/plugins/*.ts), into one flat list of keys.
+ * (export const LABELS in src/plugins/*.ts of the core and of NovaProse Pro, and Pro's license
+ * notice), into one flat list of keys. The translations of all of them live in the core's packs.
  *
  *   node scripts/i18n.mjs template          → i18n-template.json: { key: English string }
  *   node scripts/i18n.mjs check [code...]   → check the packs in src/i18n/packs/*.ts: every key is present,
@@ -16,6 +17,7 @@ import { Buffer } from 'node:buffer';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const SRC = join(ROOT, 'packages/core/src');
+const PRO = join(ROOT, 'packages/pro/src');
 const PACKS = join(SRC, 'i18n/packs');
 
 /** Bundles TS modules into one ESM bundle for Node and imports it. */
@@ -31,6 +33,11 @@ async function load(entries) {
     write: false,
     logLevel: 'error',
     loader: { '.css': 'empty' },
+    // Pro's plugins import the core by name: its sources, not a build.
+    alias: {
+      '@novaprose/core/plugin-kit': join(SRC, 'plugin-kit.ts'),
+      '@novaprose/core': join(SRC, 'index.ts'),
+    },
   });
   const url = `data:text/javascript;base64,${Buffer.from(res.outputFiles[0].contents).toString('base64')}`;
   return import(url);
@@ -45,14 +52,21 @@ function flatten(prefix, labels) {
   return out;
 }
 
-const plugins = readdirSync(join(SRC, 'plugins'))
-  .filter((f) => f.endsWith('.ts'))
-  // The lazy part of a plugin (<name>-ui.ts) writes its labels under the plugin name: '<name>.<key>'.
-  .map((f) => [
-    `p_${f.replace(/\W/g, '_')}`,
-    join(SRC, 'plugins', f),
-    f.replace(/(-ui)?\.ts$/, ''),
-  ]);
+const pluginsOf = (src, tag) =>
+  readdirSync(join(src, 'plugins'))
+    .filter((f) => f.endsWith('.ts'))
+    // The lazy part of a plugin (<name>-ui.ts) writes its labels under the plugin name: '<name>.<key>'.
+    .map((f) => [
+      `${tag}_${f.replace(/\W/g, '_')}`,
+      join(src, 'plugins', f),
+      f.replace(/(-ui)?\.ts$/, ''),
+    ]);
+const plugins = [
+  ...pluginsOf(SRC, 'p'),
+  ...pluginsOf(PRO, 'pro'),
+  // The notice of an editor with Pro plugins but no license key: 'pro.<key>'.
+  ['pro_licensing', join(PRO, 'licensing.ts'), 'pro'],
+];
 const packFiles = readdirSync(PACKS).filter((f) => f.endsWith('.ts'));
 
 const mods = await load([

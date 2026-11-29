@@ -7,7 +7,7 @@ import { markdownToHTML, toMarkdown } from '../src/markdown';
 
 const element = document.createElement('div');
 document.body.appendChild(element);
-const editor = createEditor({ element, plugins: ['mergetags', 'mentions', 'pagebreak'] });
+const editor = createEditor({ element, plugins: ['mentions', 'pagebreak'] });
 afterAll(() => editor.destroy());
 
 /** Markdown → editor document → Markdown. */
@@ -77,11 +77,9 @@ describe('Markdown → editor → Markdown', () => {
     expect(toMarkdown(editor)).toBe('under red H2O');
   });
 
-  it('template variables become {{key}}, mentions become @Name', () => {
-    editor.setContent(
-      '<p>Hi <span data-mergetag="client" contenteditable="false">Client</span> and <span data-mention="u1">@Anna</span></p>',
-    );
-    expect(toMarkdown(editor)).toBe('Hi {{client}} and @Anna');
+  it('mentions become @Name', () => {
+    editor.setContent('<p>Hi <span data-mention="u1">@Anna</span></p>');
+    expect(toMarkdown(editor)).toBe('Hi @Anna');
   });
 });
 

@@ -33,6 +33,13 @@ describe('plugin kit', () => {
       'COMMENT_NAME_MAX_LENGTH',
       'newCommentId',
       'loadPrinting',
+      'loadCss',
+      'scopeSelector',
+      'splitSelectors',
+      'splitTopLevel',
+      'languageTag',
+      'servicesOf',
+      'isProPlugin',
     ])
       expect(kit, name).toHaveProperty(name);
   });

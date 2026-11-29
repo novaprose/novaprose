@@ -4,13 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createEditor,
   createRenderer,
-  listSuggestions,
-  resolveSuggestions,
   type Editor,
   type EditorOptions,
   type PageEmbedOptions,
 } from '../src';
-import { toEmailHTML } from '../src/email';
 import { toMarkdown } from '../src/markdown';
 
 /** Embedded pages (pageembed): a web page in a sandboxed frame, at full width or a fixed size. */
@@ -137,15 +134,11 @@ describe('pageembed: the HTML', () => {
     expect(renderer.html(editor.getJSON())).toBe(editor.getHTML());
   });
 
-  it('Markdown and email: a link to the page', () => {
+  it('Markdown: a link to the page', () => {
     const editor = mount(RESPONSIVE);
     expect(toMarkdown(editor.view.state.doc)).toBe(
       '[Office map](https://maps.example.com/embed?q=1)',
     );
-    const email = toEmailHTML(editor.getHTML(), { baseStyles: false });
-    expect(email).toContain('<a href="https://maps.example.com/embed?q=1"');
-    expect(email).not.toContain('padding-top');
-    expect(email).not.toContain('<iframe');
   });
 });
 
@@ -169,41 +162,6 @@ describe('pageembed: in the editor', () => {
       }),
     );
     expect(editor.view.dom.querySelector('iframe')).not.toBe(frame);
-  });
-});
-
-describe('pageembed: suggested edits', () => {
-  it('a page inserted while suggesting is a suggestion: rejected, the document is as it was', async () => {
-    const element = document.createElement('div');
-    document.body.appendChild(element);
-    const editor = createEditor({
-      element,
-      content: '<p>Before</p>',
-      plugins: ['suggestions', 'pageembed'],
-      pluginOptions: { suggestions: { author: { id: 'ann', name: 'Ann' }, enabled: true } },
-    });
-    editors.push(editor);
-    await editor.ready;
-    const before = editor.getHTML();
-    const end = editor.view.state.doc.content.size;
-    editor.view.dispatch(
-      editor.view.state.tr.insert(
-        end,
-        editor.schema.nodes.pageembed!.create({
-          src: 'https://example.com/map',
-          size: 'nova-pageembed--16by9',
-        }),
-      ),
-    );
-    const [suggestion] = listSuggestions(editor.view.state.doc);
-    expect(suggestion).toMatchObject({ kind: 'insert', node: 'pageembed' });
-    expect(editor.getHTML()).toContain('data-change="insert"');
-    // The HTML with the suggestion reads back the same.
-    const html = editor.getHTML();
-    editor.setContent(html);
-    expect(editor.getHTML()).toBe(html);
-    editor.view.dispatch(resolveSuggestions(editor.view.state, 'reject'));
-    expect(editor.getHTML()).toBe(before);
   });
 });
 

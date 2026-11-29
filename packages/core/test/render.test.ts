@@ -76,7 +76,7 @@ describe('HTML without an editor, like getHTML()', () => {
       '<nav class="nova-toc" data-toc=""></nav>',
       '<h2>First</h2><h3>Second</h3>',
       '<details open=""><summary>Title</summary><p>Body</p></details>',
-      '<p>Ask <span data-mention="u1">@Anna</span>, <span data-var="client" contenteditable="false">Client</span>',
+      '<p>Ask <span data-mention="u1">@Anna</span>,',
       ' <span data-type="inline-math" data-latex="x^2"></span> <a id="top"></a></p>',
       '<div data-type="block-math" data-latex="\\frac{a}{b}"></div>',
       '<div class="nova-pagebreak" style="break-after: page;"></div>',
@@ -90,7 +90,6 @@ describe('HTML without an editor, like getHTML()', () => {
         'tableofcontents',
         'accordion',
         'mentions',
-        'mergetags',
         'math',
         'anchor',
         'pagebreak',
@@ -101,7 +100,6 @@ describe('HTML without an editor, like getHTML()', () => {
       ],
       pluginOptions: {
         accordion: { serializedState: 'collapsed' },
-        mergetags: { attribute: 'data-var' },
         tableofcontents: { depth: 2, titleTag: 'h2' },
         pageembed: { className: 'embed', sizes: [{ value: 'embed--4by3' }], inlineStyles: false },
         mediaembed: { className: 'card', maxWidth: 500 },
@@ -113,7 +111,6 @@ describe('HTML without an editor, like getHTML()', () => {
       'toc',
       'details',
       'mention',
-      'mergetag',
       'math_inline',
       'math_block',
       'anchor',
@@ -130,7 +127,6 @@ describe('HTML without an editor, like getHTML()', () => {
     // the table of contents has only h2 (depth: 2).
     expect(e.getHTML()).toContain('<details><summary>Title</summary>');
     expect(e.getHTML()).toMatch(/<ul><li><a href="#[^"]+">First<\/a><\/li><\/ul>/);
-    expect(e.getHTML()).toContain('<span data-var="client" contenteditable="false">');
   });
 
   it('writing direction and classes from formats', async () => {

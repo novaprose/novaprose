@@ -10,8 +10,6 @@ import {
 import { contentLanguages, languageName, languageTag } from '../src/language';
 import { withoutTextLanguage } from '../src/paste';
 import { cleanPastedHTML } from '../src/paste-office';
-import { exportDocx } from '../src/docx';
-import { unzip } from '../src/docx/zip';
 
 /** Passages in another language (WCAG 3.1.2): <span lang>, the button, paste and Word. */
 
@@ -203,17 +201,6 @@ describe('paste', () => {
     editor.setContent(cleanPastedHTML(word));
     expect(editor.getHTML()).toBe(
       '<p>The French say <span lang="fr">joie de vivre</span> about it, and the English say it too.</p>',
-    );
-  });
-});
-
-describe('Word export', () => {
-  it('a passage is a run in its language', async () => {
-    const editor = make('<p>Hi <span lang="fr">bonjour</span></p>');
-    const files = await unzip(await exportDocx(editor));
-    const document = new TextDecoder().decode(files.get('word/document.xml'));
-    expect(document).toContain(
-      '<w:rPr><w:lang w:val="fr"/></w:rPr><w:t xml:space="preserve">bonjour</w:t>',
     );
   });
 });

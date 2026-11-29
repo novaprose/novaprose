@@ -42,7 +42,7 @@ export default tseslint.config(
   {
     // The editor can live in a shadow root: there document.activeElement is the host, and listeners on
     // document see a retargeted event. Only through activeElement() / listenDocument() from ui/dom.ts.
-    files: ['packages/core/src/**/*.ts'],
+    files: ['packages/core/src/**/*.ts', 'packages/pro/src/**/*.ts'],
     ignores: ['packages/core/src/ui/dom.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -55,6 +55,25 @@ export default tseslint.config(
           selector:
             "CallExpression[callee.object.name='document'][callee.property.name='addEventListener']",
           message: 'Shadow DOM: use listenDocument(node, type, handler) from ui/dom.ts.',
+        },
+      ],
+    },
+  },
+  {
+    // NovaProse Pro is a set of ordinary plugins: it reaches the core only through its public
+    // entries (the main one and @novaprose/core/plugin-kit), the way any plugin can.
+    files: ['packages/pro/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/core/src/**', '../../core/**', '@novaprose/core/src/**'],
+              message:
+                "Pro uses the core's public entries: '@novaprose/core' or '@novaprose/core/plugin-kit'.",
+            },
+          ],
         },
       ],
     },

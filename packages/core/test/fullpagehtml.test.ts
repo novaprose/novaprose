@@ -1,9 +1,7 @@
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createEditor, createRenderer, prettyHTML, type Editor } from '../src';
-import { emailHTML } from '../src/email';
 import { setSourceHTML, sourceHTML } from '../src/page';
-import { setSuggesting } from '../src/plugins/suggestions';
 import type { FullPageHtmlOptions } from '../src/plugins/fullpagehtml';
 
 /** Whole HTML documents (fullpagehtml): the head, the doctype and the body's attributes are kept. */
@@ -171,15 +169,6 @@ describe('fullpagehtml: the whole page', () => {
     expect(
       createRenderer({ plugins: ['fullpagehtml'], validElements: 'p,h1' }).html(e.getJSON()),
     ).toBe(PAGE);
-  });
-
-  it('an email is built from the content, not around the page', async () => {
-    const e = await mount(PAGE);
-    const content = await emailHTML(e);
-    expect(content).toContain('Hello');
-    expect(content).not.toMatch(/<!DOCTYPE|<title>|<html/);
-    const whole = await emailHTML(e, { document: true });
-    expect(whole.match(/<html/g)).toHaveLength(1);
   });
 });
 
@@ -386,25 +375,6 @@ describe('fullpagehtml: Document properties', () => {
     expect(html).toContain('<style>h1 { color: #333333; }</style>');
     // One undo step.
     e.exec('undo');
-    expect(e.getHTML()).toBe(PAGE);
-  });
-
-  it('in suggesting mode the page can’t change (it can’t be a suggestion); nothing breaks', async () => {
-    const element = document.createElement('div');
-    document.body.appendChild(element);
-    const e = createEditor({ element, content: PAGE, plugins: ['fullpagehtml', 'suggestions'] });
-    editors.push(e);
-    await e.ready;
-    setSuggesting(e, true);
-    const next = { head: [{ tag: 'title', text: 'Changed' }] };
-    expect(() => e.view.dispatch(e.view.state.tr.setDocAttribute('page', next))).not.toThrow();
-    expect(e.getHTML()).toBe(PAGE);
-    setSuggesting(e, false);
-    e.view.dispatch(e.view.state.tr.setDocAttribute('page', next));
-    expect(e.getHTML()).toContain('<title>Changed</title>');
-    // Loading a whole page is not an edit to suggest.
-    setSuggesting(e, true);
-    e.setContent(PAGE);
     expect(e.getHTML()).toBe(PAGE);
   });
 

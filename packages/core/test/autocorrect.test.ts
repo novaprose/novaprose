@@ -1,6 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, listSuggestions, type Editor } from '../src';
+import { createEditor, type Editor } from '../src';
 import type { AutocorrectCorrection } from '../src/plugins/autocorrect';
 
 /** The autocorrect plugin in an editor: typing, Backspace, undo, Enter, the menu and the options. */
@@ -153,16 +153,6 @@ describe('autocorrect plugin', () => {
       expect(text(e), plugins.join()).toBe('see www.teh.com and the ');
       expect(e.getHTML(), plugins.join()).toContain('<a href="https://www.teh.com"');
     }
-  });
-
-  it('in suggesting mode the corrected word is still one suggestion of yours', async () => {
-    const e = await mount('<p>Start</p>', {}, ['autocorrect', 'suggestions'], {
-      suggestions: { enabled: true, author: { id: 'u1', name: 'Ann' } },
-    });
-    await type(e, ' teh ');
-    expect(text(e)).toBe('Start the ');
-    const suggestions = listSuggestions(e.view.state.doc);
-    expect(suggestions.map((s) => [s.kind, s.text])).toEqual([['insert', ' the ']]);
   });
 
   it('the menu items and the button switch it, remember the choice and signal it', async () => {

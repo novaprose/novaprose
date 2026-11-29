@@ -1,6 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createEditor, listSuggestions, type Editor } from '../src';
+import { createEditor, type Editor } from '../src';
 
 /** The typography plugin in an editor: the whole text or the selection, code left alone, one undo. */
 
@@ -99,23 +99,6 @@ describe('typography plugin', () => {
     const e = await mount('<p>"a" -- b...</p>', { rules: { quotes: false, ellipsis: false } });
     run(e);
     expect(e.getHTML()).toBe('<p>"a"—b...</p>');
-  });
-
-  it('in suggesting mode the changes are suggestions', async () => {
-    const e = await mount(
-      '<p>"Hi"</p>',
-      {},
-      {
-        plugins: ['suggestions'],
-        suggestions: { enabled: true, author: { id: 'ann', name: 'Ann' } },
-      },
-    );
-    run(e);
-    expect(
-      listSuggestions(e.view.state.doc)
-        .map((s) => s.kind)
-        .sort(),
-    ).toEqual(['delete', 'delete', 'insert', 'insert']);
   });
 
   it('a read-only editor is not changed', async () => {

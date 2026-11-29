@@ -38,7 +38,8 @@ export {
   type SymbolGroup,
 } from './plugins/shared';
 export type { PluginLabels } from './i18n';
-export { provideServices } from './services';
+export { provideServices, servicesOf, type EditorServices } from './services';
+export { isProPlugin } from './plugins';
 export { setAltTextSuggester } from './image';
 export { findMentionUsers } from './plugins/mentions';
 
@@ -58,10 +59,14 @@ export function loadPrinting(): Promise<Printing> {
   return import('./ui/print');
 }
 
+// Style sheets of the content (the email plugin puts them inline): loading and splitting CSS.
+export { loadCss, scopeSelector, splitSelectors, splitTopLevel, type CssItem } from './content-css';
+
 // The document: attributes plugins add to nodes, the HTML writer, parsing content, markers.
 export type { NodeAttribute } from './schema';
 export { htmlSerializer } from './document';
 export { parseContent } from './editor';
+export { languageTag } from './language';
 export { SET_CONTENT_META } from './meta';
 
 // Comments: the id format and limits every comment store follows.

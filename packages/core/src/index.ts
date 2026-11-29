@@ -174,28 +174,7 @@ export {
   type CommentStore,
   type CommentThread,
 } from './comments';
-export { getComments, type CommentsOptions, type CommentsController } from './plugins/comments';
-export {
-  pageLayout,
-  PAGE_SIZES,
-  type PageBand,
-  type PageBandParts,
-  type PageLayout,
-  type PageLayoutController,
-  type PageLayoutOptions,
-  type PageMargins,
-  type PageSizeName,
-} from './plugins/pagelayout';
-export type {
-  AiAction,
-  AiImage,
-  AiMessage,
-  AiOptions,
-  AiRequest,
-  AiShortcut,
-} from './plugins/ai-core';
 export type { AutocorrectCorrection, AutocorrectOptions } from './plugins/autocorrect';
-export type { LinkCheckerOptions, LinkStatus } from './plugins/linkchecker';
 export type { PageEmbedOptions, PageEmbedSize } from './plugins/pageembed';
 export type { AdvTableOptions, TableSeries } from './plugins/advtable-ui';
 export type { AdvCodeOptions } from './plugins/advcode';
@@ -215,12 +194,7 @@ export type {
   ReplacementPattern,
 } from './text-patterns';
 export type { TypographyRule } from './plugins/typography-rules';
-export type { ExportPdfOptions, PdfRequest } from './plugins/exportpdf';
-export type { ExportWordOptions } from './plugins/exportword';
 export { getMentions, type MentionUser, type MentionsOptions } from './plugins/mentions';
-export type { MergeTag, MergeTagGroup, MergeTagsOptions } from './plugins/mergetags';
-export type { Revision, RevisionHistoryOptions } from './plugins/revisionhistory';
-export type { DriveAdapter, DriveItem, DriveListing, DriveOptions } from './plugins/drive';
 export type { PluginOptions } from './editor';
 export type { AutosaveOptions } from './plugins/autosave';
 export type { QuickbarsOptions } from './plugins/quickbars';
@@ -228,16 +202,6 @@ export type { CodeSampleOptions } from './plugins/codesample';
 export type { AccordionOptions, AccordionState } from './plugins/accordion';
 export type { TableOfContentsOptions } from './plugins/tableofcontents';
 export type { CodeLanguage, CodeGrammarLoader } from './plugins/code-languages';
-export {
-  listSuggestions,
-  resolveSuggestions,
-  suggestionsResult,
-  isSuggesting,
-  setSuggesting,
-  type Suggestion,
-  type SuggestionAuthor,
-  type SuggestionsOptions,
-} from './plugins/suggestions';
 export { icons } from './ui/icons';
 export type {
   NotificationAction,

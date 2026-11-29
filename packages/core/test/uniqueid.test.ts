@@ -1,12 +1,6 @@
 import { TextSelection } from 'prosemirror-state';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  createEditor,
-  listSuggestions,
-  REMOTE_CHANGE_META,
-  type Editor,
-  type EditorOptions,
-} from '../src';
+import { createEditor, REMOTE_CHANGE_META, type Editor, type EditorOptions } from '../src';
 
 const editors: Editor[] = [];
 afterEach(() => {
@@ -165,21 +159,5 @@ describe('uniqueid', () => {
       .setMeta(REMOTE_CHANGE_META, true);
     editor.view.dispatch(tr);
     expect(ids(editor)).toEqual(['a', null]);
-  });
-
-  it('suggesting mode: the same suggestions with ids as without them', () => {
-    const kinds = (plugins: string[]) => {
-      const editor = make('<p data-id="a">Hello world</p>', {
-        plugins,
-        pluginOptions: { suggestions: { author: { id: 'u1', name: 'Anna' }, enabled: true } },
-      });
-      cursor(editor, 6);
-      editor.view.dispatch(editor.view.state.tr.split(6));
-      editor.view.dispatch(editor.view.state.tr.insertText('!'));
-      return listSuggestions(editor.view.state.doc).map((s) => s.kind);
-    };
-    const plain = kinds(['suggestions']);
-    expect(plain.length).toBeGreaterThan(0);
-    expect(kinds(['suggestions', 'uniqueid'])).toEqual(plain);
   });
 });

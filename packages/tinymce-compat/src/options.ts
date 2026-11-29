@@ -7,6 +7,7 @@ import {
   type EditorOptions,
   type UploadImageHandler,
 } from '@novaprose/core';
+import { isProPlugin } from '@novaprose/core/plugin-kit';
 import type { CompatEditor } from './editor';
 
 /**
@@ -534,6 +535,8 @@ export interface MappedOptions {
   unknown: string[];
   /** Plugins found neither in the core nor in the catalog. */
   missingPlugins: string[];
+  /** Plugins of NovaProse Pro while `@novaprose/pro` isn't loaded (it registers them). */
+  proPlugins: string[];
 }
 
 export interface ConfigDescription {
@@ -543,13 +546,15 @@ export interface ConfigDescription {
   builtIn: string[];
   /** Plugins that NovaProse has, `as` its own name (tinycomments → comments). */
   available: Array<{ name: string; as: string }>;
+  /** Plugins of NovaProse Pro (`@novaprose/pro`), `as` its own name, when it isn't loaded. */
+  pro: Array<{ name: string; as: string }>;
   /** Plugins found neither in the core nor in the catalog. */
   missing: string[];
 }
 
 /**
  * What the compatibility layer makes of a configuration read without running it (the migration
- * report): the options it doesn't know, and each plugin — built in, available or missing.
+ * report): the options it doesn't know, and each plugin — built in, available, in Pro or missing.
  */
 export function describeConfig(
   keys: readonly string[],
@@ -559,12 +564,14 @@ export function describeConfig(
     unknown: keys.filter((key) => !IGNORED.has(key)),
     builtIn: [],
     available: [],
+    pro: [],
     missing: [],
   };
   for (const name of plugins) {
     const target = RENAMED[name] ?? name;
     if (BUILT_IN.has(name)) out.builtIn.push(name);
     else if (isPluginRegistered(target)) out.available.push({ name, as: target });
+    else if (isProPlugin(target)) out.pro.push({ name, as: target });
     else out.missing.push(name);
   }
   return out;
@@ -574,10 +581,12 @@ export function mapOptions(config: TinyConfig): MappedOptions {
   const unknown = Object.keys(config).filter((key) => !IGNORED.has(key));
   const plugins: string[] = [];
   const missingPlugins: string[] = [];
+  const proPlugins: string[] = [];
   for (const name of list(config.plugins)) {
     const target = RENAMED[name] ?? name;
     if (BUILT_IN.has(name)) continue;
     if (isPluginRegistered(target)) plugins.push(target);
+    else if (isProPlugin(target)) proPlugins.push(name);
     else missingPlugins.push(name);
   }
   // The AI assistant's edits arrive as suggestions: the ai plugin needs the suggestions plugin.
@@ -1080,5 +1089,5 @@ export function mapOptions(config: TinyConfig): MappedOptions {
   if (Object.keys(typography).length) pluginOptions.typography = typography;
   if (Object.keys(pluginOptions).length) options.pluginOptions = pluginOptions;
 
-  return { options, unknown, missingPlugins };
+  return { options, unknown, missingPlugins, proPlugins };
 }

@@ -15,6 +15,12 @@ export interface EditorServices {
    * browser's sheet with 20 mm margins.
    */
   printPage?: () => string;
+  /**
+   * The content with its styles put inline, as email clients need: the email plugin (NovaProse Pro)
+   * offers it, the compatibility layer's inlinecss plugin reads it. `document: false` gives the
+   * content without a whole page around it.
+   */
+  emailHTML?: (options?: { document?: boolean }) => Promise<string>;
 }
 
 const provided = new WeakMap<Editor, EditorServices>();
@@ -26,6 +32,11 @@ const provided = new WeakMap<Editor, EditorServices>();
 export function provideServices(editor: Editor, services: EditorServices | undefined): void {
   if (services) provided.set(editor, { ...provided.get(editor), ...services });
   else provided.delete(editor);
+}
+
+/** What the plugins offer this editor (the options are not applied here). */
+export function servicesOf(editor: Editor): Readonly<EditorServices> {
+  return provided.get(editor) ?? {};
 }
 
 /** uploadImage from the options, or the one a plugin offers. */

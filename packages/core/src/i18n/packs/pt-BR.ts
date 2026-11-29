@@ -723,6 +723,8 @@ const ptBR: LanguagePack = {
   'suggestions.kindSplit': 'Novo parágrafo',
   'suggestions.kindJoin': 'Parágrafos unidos',
   'visualblocks.title': 'Mostrar blocos',
+  'pro.unlicensed': 'NovaProse Pro sem licença',
+  'pro.unlicensedTitle': 'Este editor usa o NovaProse Pro sem chave de licença para este endereço',
 };
 
 export default ptBR;

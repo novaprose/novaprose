@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { unzip } from '../packages/core/src/docx/zip';
+import { unzip } from '../packages/pro/src/docx/zip';
 
 /**
  * Word in real browsers (the pages.html playground, the exportword and importword plugins): the button

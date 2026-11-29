@@ -1,11 +1,7 @@
 import '@novaprose/core/style.css';
-import {
-  createEditor,
-  pageLayout,
-  printContent,
-  type PageSizeName,
-  type PdfRequest,
-} from '@novaprose/core';
+import { createEditor, printContent } from '@novaprose/core';
+// Page layout, Word and PDF are NovaProse Pro plugins.
+import { pageLayout, type PageSizeName, type PdfRequest } from '@novaprose/pro';
 import '../playground.css';
 
 /**

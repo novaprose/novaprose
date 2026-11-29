@@ -19,13 +19,19 @@ export default defineConfig({
       '@novaprose/core/html-rules': fileURLToPath(
         new URL('./packages/core/src/html-rules.ts', import.meta.url),
       ),
-      '@novaprose/core/email': fileURLToPath(
-        new URL('./packages/core/src/email.ts', import.meta.url),
-      ),
       '@novaprose/core/plugin-kit': fileURLToPath(
         new URL('./packages/core/src/plugin-kit.ts', import.meta.url),
       ),
       '@novaprose/core': fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
+      // NovaProse Pro: its entries before the main one.
+      '@novaprose/pro/docx': fileURLToPath(
+        new URL('./packages/pro/src/docx/index.ts', import.meta.url),
+      ),
+      '@novaprose/pro/email': fileURLToPath(
+        new URL('./packages/pro/src/email.ts', import.meta.url),
+      ),
+      '@novaprose/pro/a11y': fileURLToPath(new URL('./packages/pro/src/a11y.ts', import.meta.url)),
+      '@novaprose/pro': fileURLToPath(new URL('./packages/pro/src/index.ts', import.meta.url)),
     },
   },
   test: {

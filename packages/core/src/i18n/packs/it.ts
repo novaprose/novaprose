@@ -720,6 +720,9 @@ const it: LanguagePack = {
   'suggestions.kindSplit': 'Nuovo paragrafo',
   'suggestions.kindJoin': 'Paragrafi uniti',
   'visualblocks.title': 'Mostra blocchi',
+  'pro.unlicensed': 'NovaProse Pro senza licenza',
+  'pro.unlicensedTitle':
+    'Questo editor usa NovaProse Pro senza chiave di licenza per questo indirizzo',
 };
 
 export default it;

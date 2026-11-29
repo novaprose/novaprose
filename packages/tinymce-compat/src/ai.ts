@@ -1,4 +1,33 @@
-import type { AiMessage, AiRequest } from '@novaprose/core';
+/** A message of the ai plugin's chat panel. */
+export interface AiMessage {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+/**
+ * A request of the ai plugin (NovaProse Pro, `pluginOptions.ai.request`): the fields this adapter
+ * reads. The plugin's own type has more; any of its requests fits this one.
+ */
+export interface AiRequest {
+  /** The user's own words, or a quick action's ready instruction. */
+  instruction: string;
+  /** Who asks: a quick action, custom, chat, edit, review, complete or describe. */
+  action: string;
+  /** The text to work on. */
+  text: string;
+  /** Text before the text (or the cursor), for context. */
+  before: string;
+  /** chat: the whole document as text. */
+  document: string;
+  /** chat: the conversation so far. */
+  messages?: readonly AiMessage[];
+  /** A ready prompt with the context and the rules. */
+  prompt: string;
+  /** The rules the answer must follow. */
+  rules?: readonly string[];
+  /** Aborted when the request is cancelled. */
+  signal: AbortSignal;
+}
 
 /**
  * `ai_request` of TinyMCE's AI plugin on top of NovaProse's `pluginOptions.ai.request`. The request

@@ -32,9 +32,13 @@ const BUDGET = {
   // core, so they move with it (148.2 and 159.8 KB on 28 November 2026).
   webComponentCdn: 180,
   tinymceCompatCdn: 190,
+  // NovaProse Pro on top of the core: its plugins with document nodes (comments, suggestions, merge
+  // tags, page layout), the catalog and the license check; the rest is lazy (15.5 KB on 29 November
+  // 2026, when they moved out of the core: its first load went from 167.9 to 153.8 KB).
+  proFirstLoad: 20,
 };
 
-async function measureEntry(entry, names) {
+async function measureEntry(entry, names, external = []) {
   const res = await build({
     stdin: {
       contents: `export { ${names} } from ${JSON.stringify(entry)};`,
@@ -49,6 +53,7 @@ async function measureEntry(entry, names) {
     write: false,
     metafile: true,
     logLevel: 'error',
+    external,
   });
   const files = new Map(
     res.outputFiles.map((f) => [f.path.replace(/\\/g, '/').split('/size-out/')[1], f.contents]),
@@ -65,7 +70,7 @@ async function measureEntry(entry, names) {
     if (first.has(k)) return;
     first.add(k);
     for (const i of outputs[k].imports) {
-      if (i.kind === 'import-statement') walk(i.path.replace(/^size-out\//, ''));
+      if (i.kind === 'import-statement' && !i.external) walk(i.path.replace(/^size-out\//, ''));
     }
   };
   walk(entryKey);
@@ -96,6 +101,12 @@ function chunksSize(dir) {
 }
 
 const core = await measureEntry('./packages/core/dist/index.js', 'Editor');
+// What NovaProse Pro adds on top of the core (the core and ProseMirror are already in the app).
+const pro = await measureEntry('./packages/pro/dist/index.js', 'checkLicense', [
+  '@novaprose/core',
+  '@novaprose/core/*',
+  'prosemirror-*',
+]);
 const rows = [
   ['@novaprose/core: first load (with ProseMirror)', core.firstLoad, BUDGET.coreFirstLoad],
   [
@@ -105,6 +116,8 @@ const rows = [
   ],
   ['@novaprose/core: lazy plugins (all together)', core.lazy, null],
   ['@novaprose/core — style.css', fileSize('packages/core/src/style.css'), BUDGET.coreCss],
+  ['@novaprose/pro: first load, on top of the core', pro.firstLoad, BUDGET.proFirstLoad],
+  ['@novaprose/pro: lazy plugins (all together)', pro.lazy, null],
   [
     '@novaprose/web-component: CDN, main file',
     fileSize('packages/web-component/dist/novaprose.global.js'),

@@ -37,15 +37,10 @@ packages/core/src
                     renderHTML: HTML from JSON without a DOM (the same as getHTML; a property test checks equality)
   commands.ts       named commands (CommandName); chain.ts: editor.chain(), several steps in one change
   node-view.ts      defineNodeView: node views from your own renderer (React/Vue adapters live in their packages)
-  docx/             Word without third-party libraries and without a DOM (entry @novaprose/core/docx): zip.ts
-                    (CompressionStream), xml.ts, export.ts, import.ts; buttons are the exportword/importword
-                    plugins. Export is verified in Microsoft Word; test/fixtures/docx/saved-by-word.docx is a file
-                    saved by Word itself
-  ui/print.ts       printing "as on screen" (lazy): a copy of the text + page styles; the sheet comes from
-                    plugins/pagelayout
-  plugins/ai.ts     AI assistant: the model belongs to the customer (pluginOptions.ai.request → their server),
-                    the answer arrives as suggestions (the suggestions plugin); ai-edit.ts: word diff and
-                    insertion at the cursor
+  ui/print.ts       printing "as on screen" (lazy): a copy of the text + page styles; the page rules come
+                    from a plugin through the editor's services (`printPage`; pagelayout in Pro offers its sheet)
+  plugin-kit.ts     entry @novaprose/core/plugin-kit: what plugins need beyond the main entry (Pro uses only
+                    the main entry and this one); services.ts: what plugins offer each other (provideServices)
   styles.ts, link.ts, image.ts: commands for styles, links, images (+ their dialogs)
   html-rules.ts     separate entry @novaprose/core/html-rules: attributes in validElements,
                     extendedValidElements, customElements; the core has only html-rules-api.ts
@@ -64,6 +59,18 @@ packages/tinymce-compat  @novaprose/tinymce-compat: tinymce.init() on top of Edi
                     tinymce.min.js); src/migrate/: `npx @novaprose/tinymce-compat migrate` (bin
                     novaprose-migrate, dist/migrate.js) moves a TinyMCE project: imports, script tags,
                     package.json; reports options/plugins it lacks (describeConfig in options.ts)
+packages/pro        @novaprose/pro: NovaProse Pro, the paid plugins under a commercial license (LICENSE.md;
+                    the rest of the repository is MIT). Not published before 1.0. `import '@novaprose/pro'`
+                    registers them by name (register.ts); licensing.ts: the offline key check (license.ts),
+                    the "Unlicensed" link on non-development addresses. comments, suggestions,
+                    revisionhistory (+ history-diff), exportword/importword + docx/ (Word without a DOM, entry
+                    @novaprose/pro/docx; test/fixtures/docx/saved-by-word.docx is a file saved by Word itself),
+                    exportpdf, pagelayout, ai (the model belongs to the customer: pluginOptions.ai.request; the
+                    answer arrives as suggestions), drive, mergetags, template, email (+ entry /email), a11ychecker
+                    (+ entry /a11y), spellchecker, linkchecker. It reaches the core only through public entries
+                    (ESLint forbids deep imports). Its strings are translated in the core's packs. Tests of Pro
+                    with free features live in packages/pro/test; the core's property suites
+                    (core/test/suites) run there with Pro's nodes and marks added
 packages/collab     @novaprose/collab: real-time collaboration (Yjs, y-prosemirror, Hocuspocus client)
 apps/sync-server    sync server: Hocuspocus + node:sqlite + JWT from your backend, Dockerfile
 apps/playground     Vite playground (from sources). ?lang=en|ru, ?upload=slow|fail simulates uploads;
@@ -137,8 +144,9 @@ Conventional Commits.
 - **Secure by default.** Every URL from content goes through `isSafeLinkUrl` / `isSafeImageUrl` both when parsing
   and on output (a document can arrive as JSON). No `innerHTML` with user data in the UI.
 - **External JSON can be anything.** Attributes from JSON may be null, a number, garbage: `toDOM`, `getFromDOM`
-  and the UI must not crash (coerce types instead of trusting them). Add every new node/mark to the generators in
-  `security.property.test.ts` and `json-robustness.test.ts`.
+  and the UI must not crash (coerce types instead of trusting them). Add every new node/mark to the generators of
+  the suites in `packages/core/test/suites/` (security.ts, json-robustness.ts): a core one to their CORE_* lists, a
+  Pro one to the lists in `packages/pro/test/security.property.test.ts` and `json-robustness.test.ts`.
 - **Named commands** (`CommandName` in `commands.ts`) are part of the public API: renaming one is a breaking
   change.
 - **Size budget:** the core is ≤ 175 KB gzip on first load, ProseMirror included (raised from 145 on

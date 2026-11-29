@@ -6,7 +6,7 @@
     "paths": {
       "@novaprose/core": ["../../packages/core/src/index.ts"],
       "@novaprose/core/html-rules": ["../../packages/core/src/html-rules.ts"],
-      "@novaprose/core/email": ["../../packages/core/src/email.ts"],
+      "@novaprose/core/plugin-kit": ["../../packages/core/src/plugin-kit.ts"],
       "@novaprose/core/upload": ["../../packages/core/src/upload.ts"],
       "@novaprose/core/icons/*": ["../../packages/core/src/icons/*"],
       "@novaprose/core/i18n/*": ["../../packages/core/src/i18n/packs/*"],
@@ -16,7 +16,11 @@
       "@novaprose/web-component/define": ["../../packages/web-component/src/define.ts"],
       "@novaprose/angular": ["../../packages/angular/src/public-api.ts"],
       "@novaprose/collab": ["../../packages/collab/src/index.ts"],
-      "@novaprose/tinymce-compat": ["../../packages/tinymce-compat/src/index.ts"]
+      "@novaprose/tinymce-compat": ["../../packages/tinymce-compat/src/index.ts"],
+      "@novaprose/pro": ["../../packages/pro/src/index.ts"],
+      "@novaprose/pro/docx": ["../../packages/pro/src/docx/index.ts"],
+      "@novaprose/pro/email": ["../../packages/pro/src/email.ts"],
+      "@novaprose/pro/a11y": ["../../packages/pro/src/a11y.ts"]
     },
     "jsx": "react-jsx",
     "experimentalDecorators": true,
