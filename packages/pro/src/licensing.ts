@@ -67,7 +67,10 @@ function showBadge(editor: Editor): void {
     labels.unlicensed,
   );
   const statusbar = editor.root.querySelector('.nova-statusbar');
-  (statusbar ?? editor.root).append(badge);
+  if (!statusbar) return void editor.root.append(badge);
+  // Before the resize handle, which stays in the corner.
+  const handle = statusbar.querySelector(':scope > .nova-resize-handle');
+  statusbar.insertBefore(badge, handle);
 }
 
 /** The editor's address: where the license key has to be valid. */

@@ -74,8 +74,10 @@ describe('an editor with Pro plugins on a production address', () => {
     expect(badge!.href).toBe('https://novaprose.com/pricing/');
     expect(badge!.rel).toBe('noopener');
     expect(badge!.title).toContain('without a license key');
-    // In the status bar, not in the text.
+    // In the status bar (before the resize handle, which keeps the corner), not in the text.
     expect(badge!.closest('.nova-statusbar')).not.toBeNull();
+    const handle = e.root.querySelector('.nova-statusbar > .nova-resize-handle');
+    if (handle) expect(badge!.nextElementSibling).toBe(handle);
     expect(e.getHTML()).toBe('<p>Hi</p>');
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]![0]).toContain('no license key (the licenseKey option)');
