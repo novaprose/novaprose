@@ -289,4 +289,15 @@ describe('tinymce.init with NovaProse Pro', () => {
     expect(editor!.core.ui.registry.has('aishortcuts')).toBe(false);
     expect(editor!.core.ui.registry.has('aidialog')).toBe(true);
   });
+
+  it('suggestededits and a NovaProse key in license_key: suggestions on, the key passed on', async () => {
+    page('<textarea id="t"><p>Hi</p></textarea>');
+    const [editor] = await tinymce.init({
+      selector: '#t',
+      plugins: 'suggestededits',
+      license_key: 'NP1.abc.def',
+    });
+    expect(editor!.core.hasPlugin('suggestions')).toBe(true);
+    expect(editor!.core.options.licenseKey).toBe('NP1.abc.def');
+  });
 });

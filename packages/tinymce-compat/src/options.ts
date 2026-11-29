@@ -54,6 +54,7 @@ const BUILT_IN = new Set([
 /** Plugins with a different name in NovaProse. */
 const RENAMED: Record<string, string> = {
   tinycomments: 'comments',
+  suggestededits: 'suggestions',
   tinymcespellchecker: 'spellchecker',
   inlinecss: 'email',
 };
@@ -601,6 +602,9 @@ export function mapOptions(config: TinyConfig): MappedOptions {
   }
 
   const options: Omit<EditorOptions, 'element'> = { plugins };
+  // license_key: a NovaProse Pro key ('NP1.…') is Pro's; 'gpl' and TinyMCE's own keys mean nothing here.
+  if (typeof config.license_key === 'string' && config.license_key.startsWith('NP1.'))
+    options.licenseKey = config.license_key;
 
   // Toolbar: a string, an array of strings (several rows are merged) or false.
   if (config.toolbar === false) options.toolbar = false;

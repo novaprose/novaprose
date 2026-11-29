@@ -1103,6 +1103,14 @@ describe('tinymce.init', () => {
     expect(warn.mock.calls.map((c) => c[0]).join('\n')).toMatch(/some_future_option/);
   });
 
+  it("license_key: 'gpl' and other keys mean nothing to NovaProse, without a warning", async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    page('<textarea id="t"></textarea>');
+    const [editor] = await tinymce.init({ selector: '#t', license_key: 'gpl' });
+    expect(editor!.core.options.licenseKey).toBeUndefined();
+    expect(warn.mock.calls.map((c) => c[0]).join('\n')).not.toMatch(/license_key/);
+  });
+
   it('premium plugins without @novaprose/pro: the warning says they are in NovaProse Pro', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     page('<textarea id="t"></textarea>');
