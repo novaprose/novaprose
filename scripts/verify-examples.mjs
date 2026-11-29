@@ -318,7 +318,8 @@ const checks = {
       'a dry run',
       "will change  line 1: import tinymce from 'tinymce'",
       "options NovaProse doesn't have yet: images_file_types",
-      'tinycomments is comments in NovaProse',
+      // A premium TinyMCE plugin: named with what to add.
+      'plugins in NovaProse Pro: tinycomments (comments): add @novaprose/pro and your license key',
     ])
       if (!report.includes(expected)) throw new Error(`the report lacks "${expected}":\n${report}`);
     run('npm run --silent migrate:write', dir);
