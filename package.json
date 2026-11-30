@@ -42,7 +42,7 @@
     "@playwright/test": "^1.49",
     "@primer/octicons": "^19.43.0",
     "@tabler/icons": "3.53.0",
-    "@types/node": "^22.10.2",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "0.28.2",
     "eslint": "^9.17.0",
