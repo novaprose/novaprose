@@ -9,12 +9,12 @@
     "dev": "node src/server.mjs --dev"
   },
   "dependencies": {
-    "@hocuspocus/extension-database": "^4.9.0",
-    "@hocuspocus/server": "^4.9.0",
+    "@hocuspocus/extension-database": "^4.10.0",
+    "@hocuspocus/server": "^4.10.0",
     "jose": "^6",
     "yjs": "^13.6.33"
   },
   "devDependencies": {
-    "@hocuspocus/provider": "^4.9.0"
+    "@hocuspocus/provider": "^4.10.0"
   }
 }
